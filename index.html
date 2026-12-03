@@ -6,68 +6,83 @@
 <meta name="theme-color" content="#0f2a1f">
 <title>Julebrustest</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥤</text></svg>">
-<link rel="stylesheet" href="stil.css?v=3">
+<link rel="stylesheet" href="stil.css?v=4">
+<link rel="stylesheet" href="jul.css?v=4">
 </head>
 <body>
-<div class="snø"></div>
+<canvas id="snøfall" aria-hidden="true"></canvas>
+<div class="julelys" id="julelys" aria-hidden="true"></div>
 <main class="wrap">
   <header class="topp">
-    <div class="merke">Blindtest</div>
+    <div class="merke">Blindtest · Desember</div>
     <h1 id="testnavn">Julebrustest</h1>
-    <p id="undertittel">Smak, vurder og gi terningkast</p>
+    <p id="undertittel">Smak, kast terning og kår årets brus</p>
   </header>
 
   <div id="laster"><div class="spinner"></div></div>
 
   <!-- Venter på start -->
-  <section id="vis-venter" class="kort sentrert skjult">
-    <div class="stor-ikon">🎄</div>
+  <section id="vis-venter" class="kort snøkant sentrert skjult">
+    <div class="nisse-plass" style="display:flex;justify-content:center"></div>
     <h2>Testen har ikke startet ennå</h2>
-    <p>Hold siden åpen. Den oppdaterer seg selv når vi er i gang.</p>
+    <p>Nissen gjør klar brusen. Hold siden åpen, den oppdaterer seg selv når vi er i gang.</p>
   </section>
 
   <!-- Navn -->
-  <section id="vis-navn" class="kort skjult">
-    <h2>Hvem er du?</h2>
-    <p>Skriv navnet ditt så vi vet hvem som har best smak (og hvem som er Grinchen).</p>
-    <form id="navn-skjema" autocomplete="off">
-      <label for="navn">Navn</label>
-      <input id="navn" type="text" maxlength="40" placeholder="F.eks. Kari N." required>
-      <div id="navn-feil" class="melding feil skjult"></div>
-      <div style="height:12px"></div>
-      <button class="knapp" type="submit">Start smakingen</button>
-    </form>
+  <section id="vis-navn" class="skjult">
+    <div class="kort snøkant">
+      <h2>Hvem skal på smakelista?</h2>
+      <p>Nissen fører nøye regnskap over hvem som har best smak (og hvem som er Grinchen).</p>
+      <form id="navn-skjema" autocomplete="off">
+        <label for="navn">Navn</label>
+        <input id="navn" type="text" maxlength="40" placeholder="Kari N." required>
+        <div id="navn-feil" class="melding feil skjult"></div>
+        <div style="height:12px"></div>
+        <button class="knapp" type="submit">Start smakingen</button>
+      </form>
+    </div>
+    <svg class="vinterbunn" viewBox="0 -10 300 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <path d="M150 20 L120 70 L132 70 L105 105 L195 105 L168 70 L180 70 Z" fill="#1f5c3f"/>
+      <path d="M150 20 L135 45 Q150 40 165 45 Z" fill="#fff" opacity=".9"/>
+      <circle cx="150" cy="18" r="5" fill="#e4b04a"/>
+      <circle cx="138" cy="80" r="3.5" fill="#c8312b"/><circle cx="162" cy="92" r="3.5" fill="#e4b04a"/><circle cx="156" cy="62" r="3" fill="#5aa9e6"/>
+      <path d="M-200 95 Q-100 70 0 92 Q40 70 90 90 T190 88 T300 80 Q400 70 500 90 L500 140 L-200 140 Z" fill="#e9eef2"/>
+      <path d="M-200 105 Q-100 88 0 104 Q60 85 120 102 T230 98 T300 95 Q400 86 500 100 L500 140 L-200 140 Z" fill="#fff"/>
+    </svg>
   </section>
 
   <!-- Vurdering -->
   <section id="vis-vurdering" class="skjult">
-    <div class="kort">
-      <h2>Hei, <span id="hei-navn"></span>!</h2>
-      <p>Gi hver brus et terningkast fra 1 til 6. Du kan endre underveis, og svarene lagres først når du trykker <b>Send inn</b>.</p>
+    <div class="kort snøkant hilsen">
+      <div class="nisse-plass"></div>
+      <div>
+        <h2>Ho ho, <span id="hei-navn"></span>!</h2>
+        <p>Gi hver brus et terningkast fra 1 til 6. Du kan endre underveis, og svarene lagres først når du trykker <b>Send inn</b>.</p>
+      </div>
     </div>
     <div id="brus-liste"></div>
     <div id="send-feil" class="melding feil skjult"></div>
   </section>
 
   <!-- Levert -->
-  <section id="vis-levert" class="kort sentrert skjult">
-    <div class="stor-ikon">🎁</div>
+  <section id="vis-levert" class="kort snøkant sentrert skjult">
+    <div class="nisse-plass" style="display:flex;justify-content:center"></div>
     <h2>Takk, <span id="levert-navn"></span>!</h2>
-    <p>Terningkastene dine er registrert. Fasiten avsløres når alle har smakt.</p>
+    <p>Du er på smakelista. Fasiten avsløres når alle har smakt.</p>
     <div id="mine-oppsummering" style="text-align:left;margin:14px 0"></div>
     <button id="endre-knapp" class="knapp lys" type="button">Endre svarene mine</button>
   </section>
 
   <!-- Stengt -->
-  <section id="vis-stengt" class="kort sentrert skjult">
-    <div class="stor-ikon">🔒</div>
+  <section id="vis-stengt" class="kort snøkant sentrert skjult">
+    <div class="nisse-plass" style="display:flex;justify-content:center"></div>
     <h2>Avstemningen er stengt</h2>
-    <p id="stengt-tekst">Nå teller vi opp. Følg med på storskjermen!</p>
+    <p id="stengt-tekst">Nissen teller opp. Følg med på storskjermen!</p>
   </section>
 
   <!-- Avslørt -->
   <section id="vis-avslort" class="skjult">
-    <div class="kort">
+    <div class="kort snøkant">
       <h2>Fasiten 🏆</h2>
       <p id="avslort-info"></p>
       <ol id="avslort-liste" class="rangliste"></ol>
@@ -76,17 +91,21 @@
 </main>
 
 <div id="bunnlinje" class="bunnlinje skjult">
-  <div class="inni">
-    <div class="fremdrift">
-      <div class="tekst" id="fremdrift-tekst">0 av 0 vurdert</div>
-      <div class="bar"><span id="fremdrift-bar" style="width:0%"></span></div>
+  <svg class="fonnkant" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q30 4 70 12 T150 8 T230 12 T300 6 L300 20 Z" fill="#fff"/></svg>
+  <div class="fonn">
+    <div class="inni">
+      <div class="fremdrift">
+        <div class="tekst" id="fremdrift-tekst">0 av 0 smakt</div>
+        <div class="bar"><span id="fremdrift-bar" style="width:0%"></span></div>
+      </div>
+      <button id="send-knapp" class="knapp" type="button" disabled>Send inn</button>
     </div>
-    <button id="send-knapp" class="knapp" type="button" disabled>Send inn</button>
   </div>
 </div>
 
 <script type="module">
-import { sb, hentTest, hentBrus, hentResultat, lyttPaTest, terningHTML, esc, feiltekst, snittTekst } from './felles.js?v=3';
+import { sb, hentTest, hentBrus, hentResultat, lyttPaTest, terningHTML, esc, feiltekst, snittTekst } from './felles.js?v=4';
+import { nisseSVG, tegnJulelys, startSnøfall, skytKonfetti } from './jul.js?v=4';
 
 const TOKEN_KEY = 'julebrus_token';
 const UTKAST_KEY = 'julebrus_utkast';
@@ -173,11 +192,11 @@ function startVurdering() {
 }
 
 function tegnBrus() {
-  $('brus-liste').innerHTML = brus.map(b => `
-    <article class="kort brus${vurderinger[b.id] ? ' ferdig' : ''}" data-id="${b.id}">
+  $('brus-liste').innerHTML = brus.map((b, i) => `
+    <article class="kort brus${i % 2 ? ' gronn' : ''}${vurderinger[b.id] ? ' ferdig' : ''}" data-id="${b.id}">
       <div class="brus-hode">
-        <div class="brus-kode"><span class="bokstav">${esc(b.kode)}</span><span class="tittel">Brus ${esc(b.kode)}</span></div>
-        <span class="valgt">${vurderinger[b.id] ? 'Terningkast ' + vurderinger[b.id] : 'Ikke vurdert'}</span>
+        <div class="brus-kode"><span class="kule"><span class="hette"></span><span class="bokstav">${esc(b.kode)}</span></span><span class="tittel">Brus ${esc(b.kode)}</span></div>
+        <span class="valgt">${vurderinger[b.id] ? 'Terningkast ' + vurderinger[b.id] : 'Ikke smakt'}</span>
       </div>
       <div class="terninger" role="radiogroup" aria-label="Terningkast for brus ${esc(b.kode)}">
         ${[1,2,3,4,5,6].map(n => `
@@ -209,7 +228,7 @@ $('brus-liste').addEventListener('click', (e) => {
 
 function oppdaterFremdrift() {
   const ferdig = brus.filter(b => vurderinger[b.id]).length;
-  $('fremdrift-tekst').textContent = `${ferdig} av ${brus.length} vurdert`;
+  $('fremdrift-tekst').textContent = `${ferdig} av ${brus.length} smakt`;
   $('fremdrift-bar').style.width = brus.length ? (ferdig / brus.length * 100) + '%' : '0%';
   $('send-knapp').disabled = ferdig !== brus.length || brus.length === 0;
 }
@@ -262,6 +281,7 @@ $('send-knapp').addEventListener('click', async () => {
   navn = data.navn;
   redigerer = false;
   visLevert();
+  skytKonfetti();
 });
 
 function visLevert() {
@@ -298,6 +318,13 @@ async function visAvslort() {
     $('laster').innerHTML = `<div class="kort"><div class="melding feil">${esc(feiltekst(e))}</div></div>`;
   }
 }
+
+document.querySelectorAll('.nisse-plass').forEach((el) => {
+  el.innerHTML = nisseSVG(el.closest('.hilsen') ? 58 : 110);
+});
+tegnJulelys($('julelys'));
+window.addEventListener('resize', () => tegnJulelys($('julelys')));
+startSnøfall($('snøfall'));
 
 oppdater();
 lyttPaTest(oppdater);

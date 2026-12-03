@@ -1,0 +1,72 @@
+/* Julepynt for deltakersiden */
+.snø { display: none; }
+
+#snøfall { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+.julelys {
+  position: relative; z-index: 2; display: flex; justify-content: space-between;
+  max-width: 600px; margin: 0 auto; padding: 0 12px; height: 30px;
+}
+.julelys::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 16px;
+  border-bottom: 2px solid #3d5a46; border-radius: 0 0 50% 50%;
+}
+.julelys span {
+  width: 10px; height: 14px; margin-top: 14px; border-radius: 50% 50% 45% 45%;
+  position: relative; z-index: 1; animation: blink 2.4s infinite;
+}
+.julelys span::before {
+  content: ""; position: absolute; top: -4px; left: 2px; width: 6px; height: 5px; background: #2f4a3a; border-radius: 1px;
+}
+@keyframes blink { 50% { opacity: .4; } }
+
+.topp .merke { letter-spacing: .2em; }
+.topp h1 { font-size: 36px; font-weight: 800; }
+
+/* Snø på toppen av kortene */
+.kort.snøkant { position: relative; margin-top: 20px; }
+.kort.snøkant::before {
+  content: ""; position: absolute; top: -7px; left: 10px; right: 10px; height: 14px;
+  background: #fff; border-radius: 12px 12px 7px 7px; box-shadow: 0 2px 0 #e3e9ee;
+}
+
+.hilsen { display: flex; gap: 12px; align-items: center; }
+.hilsen h2 { margin: 0 0 2px; }
+.hilsen p { margin: 0; }
+.nisse { flex: none; }
+
+/* Brus-kortene som gavelapper */
+.brus { border-top: 6px solid var(--rod); }
+.brus.gronn { border-top-color: #1f5c3f; }
+.brus-kode .kule { width: 46px; height: 51px; position: relative; flex: none; }
+.brus-kode .kule .hette { position: absolute; top: 0; left: 16px; width: 14px; height: 8px; background: var(--gull); border-radius: 2px; }
+.brus-kode .kule .bokstav { position: absolute; bottom: 0; left: 0; background: var(--rod); }
+.brus.gronn .kule .bokstav { background: #1f5c3f; }
+
+.terning.valgt { border-color: var(--gull); }
+
+/* Navnesiden: juletre og snøfonn */
+.vinterbunn { display: block; width: calc(100% + 32px); margin: 10px -16px 0; height: auto; aspect-ratio: 300 / 130; }
+@media (min-width: 600px) {
+  .vinterbunn { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+}
+
+/* Bunnlinjen som snøfonn */
+.bunnlinje { background: transparent; border-top: 0; padding: 0; backdrop-filter: none; }
+.bunnlinje .fonnkant { display: block; width: 100%; height: 16px; }
+.bunnlinje .fonn { background: #fff; padding: 4px 16px calc(14px + env(safe-area-inset-bottom)); }
+.bunnlinje .fremdrift .tekst { color: #3d5a46; font-weight: 600; }
+.bunnlinje .fremdrift .bar { background: #e9eef2; height: 10px; }
+.bunnlinje .fremdrift .bar span { background: repeating-linear-gradient(45deg, var(--rod) 0 6px, #fbf6ec 6px 12px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .julelys span, .nisse * { animation: none !important; }
+}
+
+/* Nissen */
+@keyframes nisse-vink { 0%,55%,100% { transform: rotate(0); } 65% { transform: rotate(-14deg); } 75% { transform: rotate(6deg); } 85% { transform: rotate(-10deg); } }
+@keyframes nisse-dusk { 0%,100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
+@keyframes nisse-blunk { 0%,93%,100% { transform: scaleY(1); } 96% { transform: scaleY(.15); } }
+.nisse .vink { transform-origin: 138px 204px; animation: nisse-vink 3.5s infinite; }
+.nisse .dusk { transform-origin: 162px 60px; animation: nisse-dusk 2.8s ease-in-out infinite; }
+.nisse .oye { transform-box: fill-box; transform-origin: center; animation: nisse-blunk 5s infinite; }
