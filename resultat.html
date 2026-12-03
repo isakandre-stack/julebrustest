@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storskjerm · Julebrustest</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+<link rel="stylesheet" href="stil.css">
+<style>
+  body { overflow: hidden; }
+  .scene { position: relative; z-index: 1; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4vh 5vw; text-align: center; }
+  .scene h1 { font-size: clamp(40px, 7vw, 110px); margin: 0; line-height: 1; }
+  .scene .merke { font-size: clamp(14px, 1.4vw, 22px); letter-spacing: .25em; text-transform: uppercase; color: var(--gull); font-weight: 600; margin-bottom: 1.5vh; }
+  .venter { display: grid; grid-template-columns: auto auto; gap: 6vw; align-items: center; margin-top: 5vh; }
+  .qrboks { background: var(--krem); padding: 18px; border-radius: 24px; box-shadow: var(--skygge); }
+  .qrboks svg { width: min(34vh, 32vw); height: min(34vh, 32vw); display: block; }
+  .teller { font-family: 'Fraunces', serif; font-weight: 800; font-size: clamp(80px, 14vw, 220px); line-height: 1; color: var(--gull); }
+  .teller-tekst { font-size: clamp(18px, 2vw, 32px); color: #cfd8cf; }
+  .url { font-size: clamp(16px, 1.6vw, 26px); margin-top: 2vh; color: #cfd8cf; }
+  .statuslinje { font-size: clamp(18px, 2vw, 30px); margin-top: 2vh; color: var(--krem); }
+
+  .avsloring { width: 100%; max-width: 1400px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 4vw; align-items: center; }
+  .hovedkort { background: var(--krem); color: var(--tekst); border-radius: 32px; padding: 5vh 3vw; box-shadow: var(--skygge); min-height: 56vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .hovedkort .plass { font-family: 'Fraunces', serif; font-weight: 800; font-size: clamp(30px, 3.4vw, 60px); color: var(--rod); }
+  .hovedkort .kode { font-size: clamp(18px, 1.8vw, 30px); color: var(--dempet); margin-top: 1vh; }
+  .hovedkort .brusnavn { font-family: 'Fraunces', serif; font-weight: 800; font-size: clamp(38px, 5vw, 92px); line-height: 1.05; margin: 1.5vh 0; }
+  .hovedkort .produsent { font-size: clamp(16px, 1.6vw, 26px); color: var(--dempet); }
+  .hovedkort .snitt { font-family: 'Fraunces', serif; font-weight: 800; font-size: clamp(60px, 8vw, 150px); color: var(--gran); line-height: 1; margin-top: 2vh; }
+  .hovedkort .detaljer { font-size: clamp(14px, 1.3vw, 22px); color: var(--dempet); margin-top: 1vh; }
+  .hovedkort img { max-height: 22vh; max-width: 80%; object-fit: contain; margin-bottom: 1vh; }
+  .hovedkort.forste { background: linear-gradient(160deg, #fff6dc, #f3d98f); }
+  .sideliste { list-style: none; margin: 0; padding: 0; text-align: left; }
+  .sideliste li { display: flex; align-items: center; gap: 14px; padding: 1.1vh 0; border-bottom: 1px solid rgba(255,255,255,.1); font-size: clamp(16px, 1.6vw, 26px); opacity: 0; transform: translateX(20px); animation: inn .5s forwards; }
+  .sideliste .p { width: 2.2em; font-family: 'Fraunces', serif; font-weight: 800; color: var(--gull); }
+  .sideliste .n { flex: 1; }
+  .sideliste .s { font-family: 'Fraunces', serif; font-weight: 800; }
+  @keyframes inn { to { opacity: 1; transform: none; } }
+  .pop { animation: pop .6s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .pall { display: flex; align-items: flex-end; justify-content: center; gap: 2vw; margin-top: 4vh; }
+  .pall .steg { width: min(24vw, 340px); background: var(--krem); color: var(--tekst); border-radius: 20px 20px 0 0; padding: 2vh 1vw; box-shadow: var(--skygge); }
+  .pall .steg .medalje { font-size: clamp(40px, 5vw, 80px); }
+  .pall .steg .n { font-family: 'Fraunces', serif; font-weight: 800; font-size: clamp(20px, 2.2vw, 38px); line-height: 1.1; }
+  .pall .steg .s { font-size: clamp(16px, 1.6vw, 26px); color: var(--dempet); margin-top: .6vh; }
+  .pall .s1 { min-height: 40vh; background: linear-gradient(160deg, #fff6dc, #f3d98f); }
+  .pall .s2 { min-height: 31vh; }
+  .pall .s3 { min-height: 24vh; }
+  .kaaringer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5vw; margin-top: 4vh; width: 100%; max-width: 1400px; }
+  .kaaringer .k { background: rgba(255,255,255,.08); border-radius: 18px; padding: 2vh 1vw; }
+  .kaaringer .t { font-size: clamp(16px, 1.5vw, 24px); color: var(--gull); font-weight: 700; }
+  .kaaringer .n { font-family: 'Fraunces', serif; font-weight: 800; font-size: clamp(22px, 2.4vw, 40px); margin: .5vh 0; }
+  .kaaringer .b { font-size: clamp(12px, 1.1vw, 18px); color: #cfd8cf; }
+  .hint { position: fixed; bottom: 2vh; right: 2vw; z-index: 2; font-size: 14px; color: rgba(255,255,255,.45); }
+  .fullskjerm { position: fixed; top: 2vh; right: 2vw; z-index: 2; }
+</style>
+</head>
+<body>
+<div class="snø"></div>
+<button class="knapp liten sekundaer fullskjerm" id="fullskjerm" type="button">⛶ Fullskjerm</button>
+<div class="scene" id="scene"><div class="spinner"></div></div>
+<div class="hint" id="hint"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script type="module">
+import { hentTest, hentAntall, hentResultat, lyttPaTest, esc, snittTekst, feiltekst } from './felles.js';
+const scene = document.getElementById('scene');
+const hint = document.getElementById('hint');
+
+const deltakerUrl = new URL('./', location.href).href;
+const qr = qrcode(0, 'M'); qr.addData(deltakerUrl); qr.make();
+const qrSvg = qr.createSvgTag({ margin: 1, scalable: true });
+
+let status = null;
+let resultat = null;
+let steg = 0;          // 0 = intro, 1..n = avslører plass n..1, n+1 = pall, n+2 = kåringer
+
+const STATUS = {
+  ikke_startet: 'Vi starter snart',
+  apen: 'Skann koden og gi terningkast 🎲',
+  stengt: 'Avstemningen er stengt. Fasiten kommer straks...'
+};
+
+async function oppdater() {
+  let test;
+  try { test = await hentTest(); } catch (e) { scene.innerHTML = `<div class="melding feil">${esc(feiltekst(e))}</div>`; return; }
+  if (!test) return;
+  const forrige = status;
+  status = test.status;
+
+  if (status === 'avslort') {
+    if (forrige !== 'avslort') {
+      resultat = await hentResultat();
+      steg = 0;
+      tegnAvsloring();
+    }
+    return;
+  }
+  const antall = await hentAntall();
+  hint.textContent = '';
+  scene.innerHTML = `
+    <div class="merke">Blindtest</div>
+    <h1>${esc(test.navn)}</h1>
+    <div class="venter">
+      <div class="qrboks">${qrSvg}</div>
+      <div>
+        <div class="teller">${antall}</div>
+        <div class="teller-tekst">${antall === 1 ? 'smaker har levert' : 'smakere har levert'}</div>
+        <div class="statuslinje">${STATUS[status] || ''}</div>
+      </div>
+    </div>
+    <div class="url">${esc(deltakerUrl.replace(/^https?:\/\//, ''))}</div>`;
+}
+
+function rangert() { return resultat?.brus || []; }
+
+function tegnAvsloring() {
+  const liste = rangert();
+  const n = liste.length;
+  hint.textContent = 'Mellomrom eller klikk for neste · ← tilbake';
+
+  if (steg === 0) {
+    scene.innerHTML = `
+      <div class="merke">${resultat.deltakere} smakere har sagt sitt</div>
+      <h1 class="pop">Fasiten 🏆</h1>
+      <p class="teller-tekst" style="margin-top:3vh">Vi starter fra bunnen...</p>`;
+    return;
+  }
+  if (steg <= n) {
+    // steg 1 viser siste plass, steg n viser 1. plass
+    const idx = n - steg;
+    const b = liste[idx];
+    const avslorte = liste.slice(idx + 1);
+    const forste = b.plass === 1;
+    scene.innerHTML = `
+      <div class="avsloring">
+        <div class="hovedkort pop ${forste ? 'forste' : ''}">
+          ${b.bilde_url ? `<img src="${esc(b.bilde_url)}" alt="">` : ''}
+          <div class="plass">${forste ? '👑 ' : ''}${b.plass}. plass</div>
+          <div class="kode">Brus ${esc(b.kode)} var...</div>
+          <div class="brusnavn">${esc(b.navn || 'Ukjent')}</div>
+          ${b.produsent ? `<div class="produsent">${esc(b.produsent)}</div>` : ''}
+          <div class="snitt">${snittTekst(b.snitt)}</div>
+          <div class="detaljer">i snitt · ${b.seksere} seksere · ${b.enere} enere</div>
+        </div>
+        <ol class="sideliste">
+          ${avslorte.map((x, i) => `<li style="animation-delay:${i * 40}ms"><span class="p">${x.plass}.</span><span class="n">${esc(x.navn || 'Brus ' + x.kode)}</span><span class="s">${snittTekst(x.snitt)}</span></li>`).join('')}
+        </ol>
+      </div>`;
+    return;
+  }
+  if (steg === n + 1) {
+    const [a, b, c] = liste;
+    const stegHTML = (x, klasse, medalje) => x ? `
+      <div class="steg ${klasse} pop">
+        <div class="medalje">${medalje}</div>
+        <div class="n">${esc(x.navn || 'Brus ' + x.kode)}</div>
+        <div class="s">${snittTekst(x.snitt)} i snitt</div>
+      </div>` : '';
+    scene.innerHTML = `
+      <div class="merke">Årets julebrus</div>
+      <h1>${esc(a?.navn || '')}</h1>
+      <div class="pall">${stegHTML(b, 's2', '🥈')}${stegHTML(a, 's1', '🥇')}${stegHTML(c, 's3', '🥉')}</div>`;
+    return;
+  }
+  const k = resultat.kaaringer || {};
+  const KAARINGER = [
+    ['smaksdommer', '🎯 Smaksdommeren', 'Smakte mest likt fellesskapet'],
+    ['rebell', '🤘 Rebellen', 'Mest uenig med alle andre'],
+    ['julenisse', '🎅 Julenissen', 'Delte ut de rauseste terningkastene'],
+    ['grinch', '💚 Grinchen', 'Den strengeste dommeren']
+  ];
+  scene.innerHTML = `
+    <div class="merke">Og noen hederlige omtaler</div>
+    <h1>Kåringer</h1>
+    <div class="kaaringer">
+      ${KAARINGER.map(([key, t, b], i) => k[key] ? `
+        <div class="k pop" style="animation-delay:${i * 150}ms">
+          <div class="t">${t}</div>
+          <div class="n">${esc(k[key].navn)}</div>
+          <div class="b">${b}</div>
+        </div>` : '').join('')}
+    </div>`;
+  hint.textContent = 'God jul! 🎄';
+}
+
+function neste() {
+  if (status !== 'avslort' || !resultat) return;
+  const maks = rangert().length + 2;
+  if (steg < maks) { steg++; tegnAvsloring(); }
+}
+function forrige() {
+  if (status !== 'avslort' || !resultat) return;
+  if (steg > 0) { steg--; tegnAvsloring(); }
+}
+document.addEventListener('keydown', (e) => {
+  if ([' ', 'ArrowRight', 'Enter', 'PageDown'].includes(e.key)) { e.preventDefault(); neste(); }
+  if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); forrige(); }
+});
+scene.addEventListener('click', neste);
+document.getElementById('fullskjerm').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+});
+
+oppdater();
+lyttPaTest(oppdater, 4000);
+</script>
+</body>
+</html>

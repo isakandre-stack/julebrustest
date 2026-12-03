@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a1f">
+<title>Julebrustest</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥤</text></svg>">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div class="snø"></div>
+<main class="wrap">
+  <header class="topp">
+    <div class="merke">Blindtest</div>
+    <h1 id="testnavn">Julebrustest</h1>
+    <p id="undertittel">Smak, vurder og gi terningkast</p>
+  </header>
+
+  <div id="laster"><div class="spinner"></div></div>
+
+  <!-- Venter på start -->
+  <section id="vis-venter" class="kort sentrert skjult">
+    <div class="stor-ikon">🎄</div>
+    <h2>Testen har ikke startet ennå</h2>
+    <p>Hold siden åpen. Den oppdaterer seg selv når vi er i gang.</p>
+  </section>
+
+  <!-- Navn -->
+  <section id="vis-navn" class="kort skjult">
+    <h2>Hvem er du?</h2>
+    <p>Skriv navnet ditt så vi vet hvem som har best smak (og hvem som er Grinchen).</p>
+    <form id="navn-skjema" autocomplete="off">
+      <label for="navn">Navn</label>
+      <input id="navn" type="text" maxlength="40" placeholder="F.eks. Kari N." required>
+      <div id="navn-feil" class="melding feil skjult"></div>
+      <div style="height:12px"></div>
+      <button class="knapp" type="submit">Start smakingen</button>
+    </form>
+  </section>
+
+  <!-- Vurdering -->
+  <section id="vis-vurdering" class="skjult">
+    <div class="kort">
+      <h2>Hei, <span id="hei-navn"></span>!</h2>
+      <p>Gi hver brus et terningkast fra 1 til 6. Du kan endre underveis, og svarene lagres først når du trykker <b>Send inn</b>.</p>
+    </div>
+    <div id="brus-liste"></div>
+    <div id="send-feil" class="melding feil skjult"></div>
+  </section>
+
+  <!-- Levert -->
+  <section id="vis-levert" class="kort sentrert skjult">
+    <div class="stor-ikon">🎁</div>
+    <h2>Takk, <span id="levert-navn"></span>!</h2>
+    <p>Terningkastene dine er registrert. Fasiten avsløres når alle har smakt.</p>
+    <div id="mine-oppsummering" style="text-align:left;margin:14px 0"></div>
+    <button id="endre-knapp" class="knapp lys" type="button">Endre svarene mine</button>
+  </section>
+
+  <!-- Stengt -->
+  <section id="vis-stengt" class="kort sentrert skjult">
+    <div class="stor-ikon">🔒</div>
+    <h2>Avstemningen er stengt</h2>
+    <p id="stengt-tekst">Nå teller vi opp. Følg med på storskjermen!</p>
+  </section>
+
+  <!-- Avslørt -->
+  <section id="vis-avslort" class="skjult">
+    <div class="kort">
+      <h2>Fasiten 🏆</h2>
+      <p id="avslort-info"></p>
+      <ol id="avslort-liste" class="rangliste"></ol>
+    </div>
+  </section>
+</main>
+
+<div id="bunnlinje" class="bunnlinje skjult">
+  <div class="inni">
+    <div class="fremdrift">
+      <div class="tekst" id="fremdrift-tekst">0 av 0 vurdert</div>
+      <div class="bar"><span id="fremdrift-bar" style="width:0%"></span></div>
+    </div>
+    <button id="send-knapp" class="knapp" type="button" disabled>Send inn</button>
+  </div>
+</div>
+
+<script type="module">
+import { sb, hentTest, hentBrus, hentResultat, lyttPaTest, terningHTML, esc, feiltekst, snittTekst } from './felles.js';
+
+const TOKEN_KEY = 'julebrus_token';
+const UTKAST_KEY = 'julebrus_utkast';
+const $ = (id) => document.getElementById(id);
+
+let test = null;
+let brus = [];
+let vurderinger = {};   // brus_id -> terning
+let navn = '';
+let redigerer = false;  // true når deltakeren aktivt fyller ut
+let sistStatus = null;
+
+const VISNINGER = ['laster', 'vis-venter', 'vis-navn', 'vis-vurdering', 'vis-levert', 'vis-stengt', 'vis-avslort'];
+function vis(id) {
+  VISNINGER.forEach(v => $(v).classList.toggle('skjult', v !== id));
+  $('bunnlinje').classList.toggle('skjult', id !== 'vis-vurdering');
+  window.scrollTo({ top: 0 });
+}
+
+function lesUtkast() {
+  try { return JSON.parse(localStorage.getItem(UTKAST_KEY)) || null; } catch { return null; }
+}
+function lagreUtkast() {
+  try { localStorage.setItem(UTKAST_KEY, JSON.stringify({ navn, vurderinger })); } catch {}
+}
+function token() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } }
+
+async function hentMine() {
+  const t = token();
+  if (!t) return null;
+  const { data, error } = await sb.rpc('julebrus_mine', { p_token: t });
+  if (error || !data) return null;
+  return data;
+}
+
+async function oppdater() {
+  try {
+    test = await hentTest();
+  } catch (e) {
+    $('laster').innerHTML = `<div class="kort"><div class="melding feil">${esc(feiltekst(e))}</div></div>`;
+    return;
+  }
+  if (!test) { vis('vis-venter'); return; }
+  $('testnavn').textContent = test.navn;
+  document.title = test.navn;
+
+  const statusEndret = test.status !== sistStatus;
+  sistStatus = test.status;
+
+  if (test.status === 'ikke_startet') return vis('vis-venter');
+  if (test.status === 'stengt') return vis('vis-stengt');
+  if (test.status === 'avslort') { if (statusEndret) await visAvslort(); return; }
+
+  // Åpen
+  if (!statusEndret) return;        // ikke forstyrr den som holder på
+  if (redigerer) return vis('vis-vurdering');
+  brus = await hentBrus(test.id);
+  const mine = await hentMine();
+  if (mine) {
+    navn = mine.navn;
+    vurderinger = Object.fromEntries(mine.vurderinger.map(v => [v.brus_id, v.terning]));
+    visLevert();
+  } else {
+    const u = lesUtkast();
+    if (u?.navn) {
+      navn = u.navn;
+      vurderinger = u.vurderinger || {};
+      startVurdering();
+    } else {
+      vis('vis-navn');
+      setTimeout(() => $('navn').focus(), 50);
+    }
+  }
+}
+
+function startVurdering() {
+  redigerer = true;
+  $('hei-navn').textContent = navn.split(' ')[0];
+  // fjern vurderinger for brus som ikke finnes lenger
+  const gyldige = new Set(brus.map(b => b.id));
+  for (const k of Object.keys(vurderinger)) if (!gyldige.has(k)) delete vurderinger[k];
+  tegnBrus();
+  vis('vis-vurdering');
+}
+
+function tegnBrus() {
+  $('brus-liste').innerHTML = brus.map(b => `
+    <article class="kort brus${vurderinger[b.id] ? ' ferdig' : ''}" data-id="${b.id}">
+      <div class="brus-hode">
+        <div class="brus-kode"><span class="bokstav">${esc(b.kode)}</span><span class="tittel">Brus ${esc(b.kode)}</span></div>
+        <span class="valgt">${vurderinger[b.id] ? 'Terningkast ' + vurderinger[b.id] : 'Ikke vurdert'}</span>
+      </div>
+      <div class="terninger" role="radiogroup" aria-label="Terningkast for brus ${esc(b.kode)}">
+        ${[1,2,3,4,5,6].map(n => `
+          <button type="button" class="terning${vurderinger[b.id] === n ? ' valgt' : ''}" data-verdi="${n}"
+            role="radio" aria-checked="${vurderinger[b.id] === n}" aria-label="${n}">${terningHTML(n)}</button>`).join('')}
+      </div>
+    </article>`).join('');
+  oppdaterFremdrift();
+}
+
+$('brus-liste').addEventListener('click', (e) => {
+  const knapp = e.target.closest('.terning');
+  if (!knapp) return;
+  const kort = knapp.closest('.brus');
+  const id = kort.dataset.id;
+  const verdi = Number(knapp.dataset.verdi);
+  vurderinger[id] = verdi;
+  kort.classList.add('ferdig');
+  kort.querySelectorAll('.terning').forEach(t => {
+    const på = Number(t.dataset.verdi) === verdi;
+    t.classList.toggle('valgt', på);
+    t.setAttribute('aria-checked', på);
+  });
+  kort.querySelector('.valgt').textContent = 'Terningkast ' + verdi;
+  if (navigator.vibrate) navigator.vibrate(10);
+  lagreUtkast();
+  oppdaterFremdrift();
+});
+
+function oppdaterFremdrift() {
+  const ferdig = brus.filter(b => vurderinger[b.id]).length;
+  $('fremdrift-tekst').textContent = `${ferdig} av ${brus.length} vurdert`;
+  $('fremdrift-bar').style.width = brus.length ? (ferdig / brus.length * 100) + '%' : '0%';
+  $('send-knapp').disabled = ferdig !== brus.length || brus.length === 0;
+}
+
+$('navn-skjema').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('navn').value.trim().replace(/\s+/g, ' ');
+  if (v.length < 2) {
+    $('navn-feil').textContent = 'Skriv inn minst 2 tegn.';
+    $('navn-feil').classList.remove('skjult');
+    return;
+  }
+  $('navn-feil').classList.add('skjult');
+  navn = v;
+  lagreUtkast();
+  startVurdering();
+});
+
+$('send-knapp').addEventListener('click', async () => {
+  const knapp = $('send-knapp');
+  knapp.disabled = true;
+  knapp.textContent = 'Sender...';
+  $('send-feil').classList.add('skjult');
+  const payload = brus.map(b => ({ brus_id: b.id, terning: vurderinger[b.id] }));
+  const { data, error } = await sb.rpc('julebrus_send', {
+    p_navn: navn, p_token: token(), p_vurderinger: payload
+  });
+  knapp.textContent = 'Send inn';
+  if (error) {
+    const tekst = feiltekst(error);
+    if (error.message.includes('navn_opptatt')) {
+      redigerer = false;
+      vis('vis-navn');
+      $('navn').value = navn;
+      $('navn-feil').textContent = tekst;
+      $('navn-feil').classList.remove('skjult');
+    } else {
+      $('send-feil').textContent = tekst;
+      $('send-feil').classList.remove('skjult');
+      $('send-feil').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      oppdaterFremdrift();
+      if (error.message.includes('testen_er_ikke_apen')) { redigerer = false; oppdater(); }
+    }
+    return;
+  }
+  try {
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.removeItem(UTKAST_KEY);
+  } catch {}
+  navn = data.navn;
+  redigerer = false;
+  visLevert();
+});
+
+function visLevert() {
+  $('levert-navn').textContent = navn.split(' ')[0];
+  $('mine-oppsummering').innerHTML = `
+    <ol class="rangliste">${brus.map(b => `
+      <li><span class="plass" style="color:var(--gran)">${esc(b.kode)}</span>
+      <span class="navn"><b>Brus ${esc(b.kode)}</b></span>
+      <span style="width:38px">${vurderinger[b.id] ? terningHTML(vurderinger[b.id]).replace('terning-flate', 'terning-flate mini') : ''}</span></li>`).join('')}
+    </ol>`;
+  vis('vis-levert');
+}
+
+$('endre-knapp').addEventListener('click', () => startVurdering());
+
+async function visAvslort() {
+  vis('laster');
+  try {
+    const r = await hentResultat();
+    const mine = await hentMine();
+    const mineMap = mine ? Object.fromEntries(mine.vurderinger.map(v => [v.brus_id, v.terning])) : {};
+    $('avslort-info').textContent = `${r.deltakere} smakere har sagt sitt. Snitt av terningkast:`;
+    $('avslort-liste').innerHTML = r.brus.map(b => `
+      <li>
+        <span class="plass">${b.plass}</span>
+        <span class="navn"><b>${esc(b.navn || 'Brus ' + b.kode)}</b><small>Brus ${esc(b.kode)}${b.produsent ? ' · ' + esc(b.produsent) : ''}</small></span>
+        <span>
+          <span class="score">${snittTekst(b.snitt)}</span>
+          ${mineMap[b.brus_id] ? `<div class="din">Du ga ${mineMap[b.brus_id]}</div>` : ''}
+        </span>
+      </li>`).join('');
+    vis('vis-avslort');
+  } catch (e) {
+    $('laster').innerHTML = `<div class="kort"><div class="melding feil">${esc(feiltekst(e))}</div></div>`;
+  }
+}
+
+oppdater();
+lyttPaTest(oppdater);
+</script>
+<style>
+  .terning-flate.mini { display:grid; width:34px; height:34px; padding:4px; background:var(--rod); border-radius:8px; }
+  .terning-flate.mini .oye.pa { background:#fff; }
+</style>
+</body>
+</html>
