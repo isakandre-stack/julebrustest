@@ -98,11 +98,13 @@ input:focus, select:focus { outline: none; border-color: var(--gull); }
 .brus-hode .valgt { font-size: 14px; color: var(--dempet); }
 .brus.ferdig .brus-hode .valgt { color: #1c5a2f; font-weight: 600; }
 
-.terninger { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.terninger { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .terning {
-  appearance: none; border: 2px solid var(--krem-2); background: #fff; border-radius: 12px;
-  aspect-ratio: 1; padding: 7px; cursor: pointer; transition: transform .1s, border-color .15s, background .15s;
+  appearance: none; -webkit-appearance: none; border: 2px solid var(--krem-2); background: #fff; border-radius: 12px;
+  width: 100%; min-width: 0; margin: 0; padding: 7px; display: block; font: inherit; color: inherit;
+  cursor: pointer; transition: transform .1s, border-color .15s, background .15s;
 }
+.terning .terning-flate { aspect-ratio: 1; height: auto; }
 .terning:active { transform: scale(.92); }
 .terning.valgt { background: var(--rod); border-color: var(--rod); }
 .terning.valgt .oye.pa { background: #fff; }
