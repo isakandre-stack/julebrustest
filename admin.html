@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Admin · Julebrustest</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
-<link rel="stylesheet" href="stil.css?v=2">
+<link rel="stylesheet" href="stil.css?v=3">
 <style>
   .rutenett { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
   .statusknapper { display:grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
@@ -45,25 +45,16 @@
   <!-- Innlogging -->
   <section id="vis-logginn" class="kort skjult" style="max-width:440px;margin:14px auto">
     <h2>Logg inn</h2>
-    <p>Bruk samme konto som i Dialr.</p>
     <form id="logginn-skjema">
-      <label for="epost">E-post</label>
-      <input id="epost" type="email" autocomplete="username" required>
+      <label for="bruker">Brukernavn</label>
+      <input id="bruker" type="text" autocomplete="username" autocapitalize="none" required>
       <div style="height:10px"></div>
       <label for="passord">Passord</label>
-      <input id="passord" type="password" autocomplete="current-password">
+      <input id="passord" type="password" autocomplete="current-password" required>
       <div id="logginn-melding" class="melding skjult"></div>
       <div style="height:12px"></div>
       <button class="knapp" type="submit">Logg inn</button>
-      <div style="height:8px"></div>
-      <button id="lenke-knapp" class="knapp lys" type="button">Send meg en innloggingslenke i stedet</button>
     </form>
-  </section>
-
-  <section id="vis-ikkeadmin" class="kort sentrert skjult" style="max-width:440px;margin:14px auto">
-    <h2>Ingen tilgang</h2>
-    <p>Kontoen <b id="ikkeadmin-epost"></b> er ikke admin for julebrustesten.</p>
-    <button class="knapp lys loggut" type="button">Logg ut</button>
   </section>
 
   <!-- Admin -->
@@ -150,14 +141,15 @@
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script type="module">
-import { sb, hentTest, hentBrus, hentAntall, hentResultat, lyttPaTest, esc, feiltekst, snittTekst, STATUS_TEKST } from './felles.js?v=2';
+import { sb, hentAntall, lyttPaTest, esc, feiltekst, snittTekst, STATUS_TEKST } from './felles.js?v=3';
 const $ = (id) => document.getElementById(id);
 
+const LAGER = 'julebrus_admin';
+let innlogging = null;   // { bruker, passord }
 let test = null;
 let brus = [];
-let fasit = {};
 
-const VISNINGER = ['laster', 'vis-logginn', 'vis-ikkeadmin', 'vis-admin'];
+const VISNINGER = ['laster', 'vis-logginn', 'vis-admin'];
 const vis = (id) => VISNINGER.forEach(v => $(v).classList.toggle('skjult', v !== id));
 
 function melding(el, tekst, type = 'info') {
@@ -166,45 +158,54 @@ function melding(el, tekst, type = 'info') {
   el.classList.remove('skjult');
 }
 
-// ---------- Innlogging ----------
-async function sjekkInnlogging() {
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) return vis('vis-logginn');
-  const { data: erAdmin } = await sb.rpc('julebrus_er_admin');
-  if (!erAdmin) {
-    $('ikkeadmin-epost').textContent = session.user.email;
-    return vis('vis-ikkeadmin');
+const ADMIN_FEIL = {
+  feil_innlogging: 'Feil brukernavn eller passord.',
+  kode_i_bruk: 'Koden er allerede i bruk.',
+  tom_kode: 'Koden kan ikke være tom.',
+  tomt_navn: 'Navnet kan ikke være tomt.'
+};
+function adminFeil(err) {
+  const m = err?.message || String(err);
+  for (const [k, v] of Object.entries(ADMIN_FEIL)) if (m.includes(k)) return v;
+  return feiltekst(err);
+}
+
+// Kaller en admin-funksjon i databasen med brukernavn og passord
+async function admin(fn, args = {}) {
+  const { data, error } = await sb.rpc(fn, { p_bruker: innlogging.bruker, p_passord: innlogging.passord, ...args });
+  if (error) {
+    if (error.message.includes('feil_innlogging')) loggUt();
+    throw error;
   }
-  $('innlogget').textContent = 'Innlogget som ' + session.user.email;
+  return data;
+}
+
+// ---------- Innlogging ----------
+async function provInnlogging(bruker, passord) {
+  const { error } = await sb.rpc('julebrus_admin_logginn', { p_bruker: bruker, p_passord: passord });
+  if (error) throw error;
+  innlogging = { bruker, passord };
+  try { sessionStorage.setItem(LAGER, JSON.stringify(innlogging)); } catch {}
+  $('innlogget').textContent = 'Innlogget som ' + bruker;
   vis('vis-admin');
   startAdmin();
 }
 
+function loggUt() {
+  try { sessionStorage.removeItem(LAGER); } catch {}
+  location.reload();
+}
+
 $('logginn-skjema').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const epost = $('epost').value.trim();
-  const passord = $('passord').value;
-  if (!passord) return melding($('logginn-melding'), 'Skriv inn passord, eller be om innloggingslenke.', 'feil');
-  const { error } = await sb.auth.signInWithPassword({ email: epost, password: passord });
-  if (error) return melding($('logginn-melding'), 'Innlogging feilet: ' + error.message, 'feil');
-  sjekkInnlogging();
+  try {
+    await provInnlogging($('bruker').value.trim(), $('passord').value);
+  } catch (err) {
+    melding($('logginn-melding'), adminFeil(err), 'feil');
+  }
 });
 
-$('lenke-knapp').addEventListener('click', async () => {
-  const epost = $('epost').value.trim();
-  if (!epost) return melding($('logginn-melding'), 'Skriv inn e-posten din først.', 'feil');
-  const { error } = await sb.auth.signInWithOtp({
-    email: epost,
-    options: { shouldCreateUser: false, emailRedirectTo: location.href.split('#')[0] }
-  });
-  if (error) return melding($('logginn-melding'), 'Kunne ikke sende lenke: ' + error.message, 'feil');
-  melding($('logginn-melding'), 'Sjekk innboksen din for en innloggingslenke.', 'ok');
-});
-
-document.querySelectorAll('.loggut').forEach(k => k.addEventListener('click', async () => {
-  await sb.auth.signOut();
-  location.reload();
-}));
+document.querySelectorAll('.loggut').forEach(k => k.addEventListener('click', loggUt));
 
 // ---------- Admin ----------
 let startet = false;
@@ -216,63 +217,66 @@ async function startAdmin() {
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
   $('qr').innerHTML = qr.createSvgTag({ margin: 2, scalable: true });
   await lastAlt();
-  lyttPaTest(lastStatus, 5000);
+  // Oppdater teller ofte, og alt annet når antallet endrer seg
+  lyttPaTest(sjekkEndringer, 5000);
 }
 
-async function lastAlt() {
-  await lastStatus();
-  await lastBrus();
-  await lastDeltakere();
-  await lastResultat();
+let sistAntall = null;
+let sistStatus = null;
+async function sjekkEndringer() {
+  try {
+    const antall = await hentAntall();
+    if (antall !== sistAntall) { await lastAlt({ beholdBrus: true }); }
+    else {
+      const { data } = await sb.from('julebrus_test').select('status').order('opprettet', { ascending: false }).limit(1).maybeSingle();
+      if (data && data.status !== sistStatus) await lastAlt({ beholdBrus: true });
+    }
+  } catch {}
 }
 
-async function lastStatus() {
-  test = await hentTest();
-  if (!test) return;
+async function lastAlt({ beholdBrus = false } = {}) {
+  let d;
+  try { d = await admin('julebrus_admin_data'); } catch (e) { return; }
+  test = d.test;
+  sistStatus = test.status;
+  sistAntall = d.deltakere.length;
+  brus = d.brus;
+  tegnStatus();
+  // Ikke tegn brustabellen på nytt mens admin holder på å redigere den
+  if (!beholdBrus || !$('brus-tabell').querySelector('.rad-endret')) tegnBrus();
+  tegnDeltakere(d.deltakere);
+  tegnResultat(d.resultat);
+}
+
+function tegnStatus() {
   $('status-pill').textContent = STATUS_TEKST[test.status];
   $('status-pill').className = 'pill ' + test.status;
   document.querySelectorAll('[data-status]').forEach(k => k.classList.toggle('aktiv', k.dataset.status === test.status));
   if (document.activeElement !== $('testnavn-felt')) $('testnavn-felt').value = test.navn;
-  const ny = await hentAntall();
-  if (String(ny) !== $('antall').textContent) {
-    $('antall').textContent = ny;
-    lastDeltakere();
-  }
+  $('antall').textContent = sistAntall;
 }
 
 document.querySelectorAll('[data-status]').forEach(k => k.addEventListener('click', async () => {
   const status = k.dataset.status;
   if (status === 'avslort' && !confirm('Avsløre fasiten for alle nå?')) return;
   if (status === 'ikke_startet' && test.status !== 'ikke_startet' && !confirm('Sette testen tilbake til "Ikke startet"?')) return;
-  const { error } = await sb.from('julebrus_test').update({ status }).eq('id', test.id);
-  if (error) return alert(feiltekst(error));
-  lastStatus();
+  try { await admin('julebrus_admin_status', { p_status: status }); } catch (e) { return alert(adminFeil(e)); }
+  lastAlt({ beholdBrus: true });
 }));
 
 $('testnavn-lagre').addEventListener('click', async () => {
-  const navn = $('testnavn-felt').value.trim();
-  if (!navn) return;
-  const { error } = await sb.from('julebrus_test').update({ navn }).eq('id', test.id);
-  if (error) return alert(feiltekst(error));
+  try { await admin('julebrus_admin_testnavn', { p_navn: $('testnavn-felt').value }); } catch (e) { return alert(adminFeil(e)); }
   $('testnavn-felt').blur();
-  lastStatus();
+  lastAlt({ beholdBrus: true });
 });
 
 // ---------- Brus ----------
-async function lastBrus() {
-  brus = await hentBrus(test.id);
-  const { data } = await sb.from('julebrus_fasit').select('*').in('brus_id', brus.map(b => b.id));
-  fasit = Object.fromEntries((data || []).map(f => [f.brus_id, f]));
-  tegnBrus();
-}
-
 function radHTML(b) {
-  const f = fasit[b.id] || {};
   return `<tr data-id="${b.id || ''}">
     <td class="kode"><input type="text" maxlength="3" value="${esc(b.kode)}" data-felt="kode"></td>
-    <td><input type="text" value="${esc(f.navn)}" data-felt="navn" placeholder="F.eks. Solo julebrus"></td>
-    <td><input type="text" value="${esc(f.produsent)}" data-felt="produsent" placeholder="F.eks. Ringnes"></td>
-    <td><input type="url" value="${esc(f.bilde_url)}" data-felt="bilde_url" placeholder="https://..."></td>
+    <td><input type="text" value="${esc(b.navn)}" data-felt="navn" placeholder="F.eks. Solo julebrus"></td>
+    <td><input type="text" value="${esc(b.produsent)}" data-felt="produsent" placeholder="F.eks. Ringnes"></td>
+    <td><input type="url" value="${esc(b.bilde_url)}" data-felt="bilde_url" placeholder="https://..."></td>
     <td><div class="handlinger">
       <button class="knapp liten sekundaer lagre" type="button">Lagre</button>
       <button class="knapp liten lys slett" type="button" title="Slett">✕</button>
@@ -284,7 +288,7 @@ function tegnBrus() { $('brus-tabell').innerHTML = brus.map(radHTML).join(''); }
 $('brus-tabell').addEventListener('input', (e) => e.target.closest('tr')?.classList.add('rad-endret'));
 
 $('ny-brus').addEventListener('click', () => {
-  const brukt = new Set(brus.map(b => b.kode));
+  const brukt = new Set([...$('brus-tabell').querySelectorAll('[data-felt=kode]')].map(i => i.value.toUpperCase()));
   let kode = 'A';
   for (let i = 0; i < 26; i++) { const k = String.fromCharCode(65 + i); if (!brukt.has(k)) { kode = k; break; } }
   $('brus-tabell').insertAdjacentHTML('beforeend', radHTML({ id: '', kode }));
@@ -296,39 +300,33 @@ $('ny-brus').addEventListener('click', () => {
 $('brus-tabell').addEventListener('click', async (e) => {
   const rad = e.target.closest('tr');
   if (!rad) return;
-  const id = rad.dataset.id;
+  const id = rad.dataset.id || null;
   const verdi = (f) => rad.querySelector(`[data-felt=${f}]`).value.trim();
 
   if (e.target.closest('.slett')) {
     if (!id) return rad.remove();
     if (!confirm(`Slette brus ${verdi('kode')}? Alle terningkast for den slettes også.`)) return;
-    const { error } = await sb.from('julebrus_brus').delete().eq('id', id);
-    if (error) return melding($('brus-melding'), feiltekst(error), 'feil');
-    await lastBrus(); lastResultat(); lastDeltakere();
+    try { await admin('julebrus_admin_slett_brus', { p_brus_id: id }); }
+    catch (err) { return melding($('brus-melding'), adminFeil(err), 'feil'); }
+    rad.remove();
+    lastAlt({ beholdBrus: true });
     return;
   }
 
   if (e.target.closest('.lagre')) {
-    const kode = verdi('kode').toUpperCase();
-    const navn = verdi('navn');
-    if (!kode) return melding($('brus-melding'), 'Koden kan ikke være tom.', 'feil');
-    if (!navn) return melding($('brus-melding'), 'Skriv inn navnet på brusen.', 'feil');
-    let brusId = id;
-    if (brusId) {
-      const { error } = await sb.from('julebrus_brus').update({ kode }).eq('id', brusId);
-      if (error) return melding($('brus-melding'), feiltekst(error).includes('duplicate') ? 'Koden er allerede i bruk.' : feiltekst(error), 'feil');
-    } else {
-      const sortering = Math.max(0, ...brus.map(b => b.sortering)) + 1;
-      const { data, error } = await sb.from('julebrus_brus').insert({ test_id: test.id, kode, sortering }).select().single();
-      if (error) return melding($('brus-melding'), error.message.includes('duplicate') ? 'Koden er allerede i bruk.' : feiltekst(error), 'feil');
-      brusId = data.id;
+    try {
+      const nyId = await admin('julebrus_admin_lagre_brus', {
+        p_brus_id: id, p_kode: verdi('kode'), p_navn: verdi('navn'),
+        p_produsent: verdi('produsent'), p_bilde_url: verdi('bilde_url')
+      });
+      rad.dataset.id = nyId;
+      rad.querySelector('[data-felt=kode]').value = verdi('kode').toUpperCase();
+      rad.classList.remove('rad-endret');
+      melding($('brus-melding'), `Brus ${verdi('kode')} er lagret.`, 'ok');
+    } catch (err) {
+      return melding($('brus-melding'), adminFeil(err), 'feil');
     }
-    const { error: fErr } = await sb.from('julebrus_fasit').upsert({
-      brus_id: brusId, navn, produsent: verdi('produsent') || null, bilde_url: verdi('bilde_url') || null
-    });
-    if (fErr) return melding($('brus-melding'), feiltekst(fErr), 'feil');
-    melding($('brus-melding'), `Brus ${kode} er lagret.`, 'ok');
-    await lastBrus(); lastResultat();
+    lastAlt({ beholdBrus: true });
   }
 });
 
@@ -340,35 +338,25 @@ const KAARINGER = {
   grinch: ['💚 Grinchen', 'strengeste terningkast', 'snitt gitt']
 };
 
-async function lastResultat() {
-  try {
-    const r = await hentResultat();
-    if (!r) return;
-    $('resultat-liste').innerHTML = r.brus.map(b => `
-      <li><span class="plass">${b.plass}</span>
-      <span class="navn"><b>${esc(b.navn || 'Uten navn')}</b><small>Brus ${esc(b.kode)} · ${b.antall} stemmer · ${b.seksere} seksere</small></span>
-      <span class="score">${snittTekst(b.snitt)}</span></li>`).join('');
-    const k = r.kaaringer || {};
-    $('kaaringer').innerHTML = r.deltakere ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px">
-      ${Object.entries(KAARINGER).map(([n, [tittel, besk, enhet]]) => k[n] ? `
-        <div class="melding info" style="margin:0"><b>${tittel}</b><br>${esc(k[n].navn)}<br><small class="dempet">${besk} (${enhet} ${snittTekst(k[n].verdi)})</small></div>` : '').join('')}
-    </div>` : '';
-  } catch (e) {
-    $('resultat-liste').innerHTML = `<li class="dempet">${esc(feiltekst(e))}</li>`;
-  }
+function tegnResultat(r) {
+  if (!r) return;
+  $('resultat-liste').innerHTML = r.brus.map(b => `
+    <li><span class="plass">${b.plass}</span>
+    <span class="navn"><b>${esc(b.navn || 'Uten navn')}</b><small>Brus ${esc(b.kode)} · ${b.antall} stemmer · ${b.seksere} seksere</small></span>
+    <span class="score">${snittTekst(b.snitt)}</span></li>`).join('');
+  const k = r.kaaringer || {};
+  $('kaaringer').innerHTML = r.deltakere ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px">
+    ${Object.entries(KAARINGER).map(([n, [tittel, besk, enhet]]) => k[n] ? `
+      <div class="melding info" style="margin:0"><b>${tittel}</b><br>${esc(k[n].navn)}<br><small class="dempet">${besk} (${enhet} ${snittTekst(k[n].verdi)})</small></div>` : '').join('')}
+  </div>` : '';
 }
-$('oppdater-resultat').addEventListener('click', () => { lastResultat(); lastDeltakere(); });
+$('oppdater-resultat').addEventListener('click', () => lastAlt({ beholdBrus: true }));
 
 // ---------- Deltakere ----------
-async function lastDeltakere() {
-  if (!test) return;
-  const { data, error } = await sb.from('julebrus_deltaker')
-    .select('id, navn, opprettet, oppdatert, julebrus_vurdering(brus_id, terning)')
-    .eq('test_id', test.id).order('opprettet');
-  if (error) return;
+function tegnDeltakere(liste) {
   $('deltaker-hode').innerHTML = `<tr><th>Navn</th>${brus.map(b => `<th>${esc(b.kode)}</th>`).join('')}<th>Levert</th><th></th></tr>`;
-  $('deltaker-tabell').innerHTML = (data || []).map(d => {
-    const v = Object.fromEntries(d.julebrus_vurdering.map(x => [x.brus_id, x.terning]));
+  $('deltaker-tabell').innerHTML = liste.map(d => {
+    const v = d.vurderinger || {};
     const tid = new Date(d.oppdatert).toLocaleTimeString('no-NO', { hour: '2-digit', minute: '2-digit' });
     return `<tr data-id="${d.id}"><td><b>${esc(d.navn)}</b></td>
       ${brus.map(b => `<td>${v[b.id] ? `<span class="terningtall">${v[b.id]}</span>` : '<span class="dempet">-</span>'}</td>`).join('')}
@@ -381,20 +369,27 @@ $('deltaker-tabell').addEventListener('click', async (e) => {
   if (!e.target.closest('.slett-deltaker')) return;
   const rad = e.target.closest('tr');
   if (!confirm(`Slette svarene til ${rad.querySelector('b').textContent}?`)) return;
-  await sb.from('julebrus_deltaker').delete().eq('id', rad.dataset.id);
-  lastStatus(); lastDeltakere(); lastResultat();
+  try { await admin('julebrus_admin_slett_deltaker', { p_deltaker_id: rad.dataset.id }); } catch (err) { return alert(adminFeil(err)); }
+  lastAlt({ beholdBrus: true });
 });
 
 $('slett-alle').addEventListener('click', async () => {
   if (!confirm('Slette ALLE innsendte svar? Dette kan ikke angres.')) return;
   if (prompt('Skriv SLETT for å bekrefte') !== 'SLETT') return;
-  const { error } = await sb.from('julebrus_deltaker').delete().eq('test_id', test.id);
-  if (error) return alert(feiltekst(error));
-  lastStatus(); lastDeltakere(); lastResultat();
+  try { await admin('julebrus_admin_slett_deltaker', { p_deltaker_id: null }); } catch (err) { return alert(adminFeil(err)); }
+  lastAlt({ beholdBrus: true });
 });
 
-sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN') sjekkInnlogging(); });
-sjekkInnlogging();
+// ---------- Oppstart ----------
+(async () => {
+  let lagret = null;
+  try { lagret = JSON.parse(sessionStorage.getItem(LAGER)); } catch {}
+  if (lagret) {
+    try { await provInnlogging(lagret.bruker, lagret.passord); return; } catch {}
+  }
+  vis('vis-logginn');
+  $('bruker').focus();
+})();
 </script>
 </body>
 </html>
