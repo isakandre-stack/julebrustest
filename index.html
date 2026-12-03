@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0f2a1f">
 <title>Julebrustest</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥤</text></svg>">
-<link rel="stylesheet" href="stil.css?v=4">
-<link rel="stylesheet" href="jul.css?v=4">
+<link rel="stylesheet" href="stil.css?v=5">
+<link rel="stylesheet" href="jul.css?v=5">
 </head>
 <body>
 <canvas id="snøfall" aria-hidden="true"></canvas>
@@ -41,14 +41,6 @@
         <button class="knapp" type="submit">Start smakingen</button>
       </form>
     </div>
-    <svg class="vinterbunn" viewBox="0 -10 300 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <path d="M150 20 L120 70 L132 70 L105 105 L195 105 L168 70 L180 70 Z" fill="#1f5c3f"/>
-      <path d="M150 20 L135 45 Q150 40 165 45 Z" fill="#fff" opacity=".9"/>
-      <circle cx="150" cy="18" r="5" fill="#e4b04a"/>
-      <circle cx="138" cy="80" r="3.5" fill="#c8312b"/><circle cx="162" cy="92" r="3.5" fill="#e4b04a"/><circle cx="156" cy="62" r="3" fill="#5aa9e6"/>
-      <path d="M-200 95 Q-100 70 0 92 Q40 70 90 90 T190 88 T300 80 Q400 70 500 90 L500 140 L-200 140 Z" fill="#e9eef2"/>
-      <path d="M-200 105 Q-100 88 0 104 Q60 85 120 102 T230 98 T300 95 Q400 86 500 100 L500 140 L-200 140 Z" fill="#fff"/>
-    </svg>
   </section>
 
   <!-- Vurdering -->
@@ -90,6 +82,21 @@
   </section>
 </main>
 
+<div class="vinterscene" aria-hidden="true">
+  <svg class="tre" viewBox="0 0 100 110">
+    <path d="M50 8 L22 52 L33 52 L10 90 L90 90 L67 52 L78 52 Z" fill="#1f5c3f"/>
+    <path d="M50 8 L37 30 Q50 25 63 30 Z" fill="#fff" opacity=".9"/>
+    <circle cx="50" cy="7" r="5" fill="#e4b04a"/>
+    <circle cx="38" cy="64" r="3.5" fill="#c8312b"/><circle cx="62" cy="76" r="3.5" fill="#e4b04a"/><circle cx="56" cy="44" r="3" fill="#5aa9e6"/>
+    <circle cx="44" cy="82" r="3" fill="#5aa9e6"/>
+    <rect x="45" y="90" width="10" height="16" fill="#5b3a26"/>
+  </svg>
+  <svg class="fonn" viewBox="0 0 1000 120" preserveAspectRatio="none">
+    <path d="M0 50 Q120 10 260 40 T520 35 T780 30 T1000 40 L1000 120 L0 120 Z" fill="#e9eef2"/>
+    <path d="M0 75 Q150 40 320 68 T640 62 T1000 60 L1000 120 L0 120 Z" fill="#fff"/>
+  </svg>
+</div>
+
 <div id="bunnlinje" class="bunnlinje skjult">
   <svg class="fonnkant" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q30 4 70 12 T150 8 T230 12 T300 6 L300 20 Z" fill="#fff"/></svg>
   <div class="fonn">
@@ -104,8 +111,8 @@
 </div>
 
 <script type="module">
-import { sb, hentTest, hentBrus, hentResultat, lyttPaTest, terningHTML, esc, feiltekst, snittTekst } from './felles.js?v=4';
-import { nisseSVG, tegnJulelys, startSnøfall, skytKonfetti } from './jul.js?v=4';
+import { sb, hentTest, hentBrus, hentResultat, lyttPaTest, terningHTML, esc, feiltekst, snittTekst } from './felles.js?v=5';
+import { nisseSVG, tegnJulelys, startSnøfall, skytKonfetti } from './jul.js?v=5';
 
 const TOKEN_KEY = 'julebrus_token';
 const UTKAST_KEY = 'julebrus_utkast';
@@ -122,6 +129,7 @@ const VISNINGER = ['laster', 'vis-venter', 'vis-navn', 'vis-vurdering', 'vis-lev
 function vis(id) {
   VISNINGER.forEach(v => $(v).classList.toggle('skjult', v !== id));
   $('bunnlinje').classList.toggle('skjult', id !== 'vis-vurdering');
+  document.body.classList.toggle('vurderer', id === 'vis-vurdering');
   window.scrollTo({ top: 0 });
 }
 

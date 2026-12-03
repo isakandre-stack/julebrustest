@@ -45,11 +45,13 @@
 
 .terning.valgt { border-color: var(--gull); }
 
-/* Navnesiden: juletre og snøfonn */
-.vinterbunn { display: block; width: calc(100% + 32px); margin: 10px -16px 0; height: auto; aspect-ratio: 300 / 130; }
-@media (min-width: 600px) {
-  .vinterbunn { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
-}
+/* Vinterscene festet nederst på skjermen */
+.wrap { z-index: 2; padding-bottom: 200px; }
+.vinterscene { position: fixed; left: 0; right: 0; bottom: 0; height: 240px; pointer-events: none; z-index: 1; }
+.vinterscene .fonn { position: absolute; left: 0; bottom: 0; width: 100%; height: 110px; }
+.vinterscene .tre { position: absolute; left: 50%; bottom: 46px; width: clamp(120px, 11vw, 190px); height: auto; aspect-ratio: 100 / 110; transform: translateX(-50%); }
+body.vurderer .vinterscene { display: none; }
+@media (max-height: 640px) { .vinterscene { height: 140px; } .vinterscene .tre { width: 90px; bottom: 40px; } .vinterscene .fonn { height: 80px; } }
 
 /* Bunnlinjen som snøfonn */
 .bunnlinje { background: transparent; border-top: 0; padding: 0; backdrop-filter: none; }
