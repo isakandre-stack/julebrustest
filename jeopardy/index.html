@@ -48,6 +48,14 @@ ol.rules li::marker{color:var(--red);font-weight:700}
 .adj{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin-top:.4em}
 .adj button{padding:0 .6em}
 .note{text-align:center}
+/* lagvisning for TV */
+.lagene{flex:1;display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:clamp(6px,1vw,22px)}
+.lagk{container-type:inline-size;border:3px solid var(--red);background:#fff;text-align:center;display:flex;flex-direction:column;overflow:hidden}
+.lagk h3{margin:0;background:var(--red);color:#fff;font-size:min(11.5cqi,7vh);line-height:1.15;padding:.45em .1em;overflow-wrap:anywhere}
+.lagk div{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.35em;font-size:min(16cqi,8.5vh);line-height:1.1;padding:.3em .1em;overflow-wrap:anywhere}
+.lagk p{font-weight:700}
+.lagk small{font-size:min(10cqi,6vh);padding-bottom:.4em;color:var(--red);font-weight:700}
+@media(max-width:600px) and (orientation:portrait){.lagene{--k:2!important}}
 /* board */
 .board{flex:1 0 auto;min-height:min(62%,420px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1.15fr repeat(5,1fr);gap:clamp(4px,calc(var(--u)*.7),16px)}
 .cat{background:var(--red);color:#fff;display:grid;place-items:center;text-align:center;font-weight:700;font-size:clamp(11px,calc(var(--u)*2),44px);line-height:1.1;padding:.2em;hyphens:auto}
@@ -115,7 +123,7 @@ const WHO=["Frida, Sara, Helene","Sofie, Maria, Lars","Aasulv, Benjamin, Borgny"
 const OLD=["Ribbe","Pinnekjøtt","Lutefisk","Marsipan","Pepperkake","Riskrem","Multekrem","Krumkake"];
 const KEY="julejeopardy1",$=document.getElementById("m");
 const fresh=()=>({v:"start",count:14,n:5,auto:false,teams:NAMES.map((x,i)=>({name:x,score:0,who:WHO[i]})),used:[],turn:0,sips:true,cur:null,shown:false,pick:null,tried:[],msg:"",tie:false,win:null,on:false});
-let S=fresh(),H=[],sure=false,fas=false;
+let S=fresh(),H=[],sure=false,fas=false,ed=false;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const T=()=>S.teams.slice(0,S.n),nm=i=>esc(S.teams[i].name||"Lag "+(i+1));
 const num=x=>x<0?"minus "+-x:x;
@@ -141,12 +149,13 @@ rules:()=>`<h2>Slik spiller vi</h2><div class="center"><ol class="rules">
 <li>Laget med flest poeng når brettet er tomt, vinner!</li></ol>
 ${B("sips",S.sips?"Slurker: på":"Slurker: av","",`aria-pressed="${S.sips}"`)}</div>
 <div class="row foot">${B("go:start","Tilbake")}${B("go:teams","Del inn lag","go")}</div>`,
-teams:()=>`<h2>Hvor mange er vi?</h2><div class="steps">
+teams:()=>!ed?`<h2>Lagene</h2><div class="lagene" style="--k:${S.n>5?Math.ceil(S.n/2):S.n}">${T().map((t,i)=>`<section class="lagk"><h3>${nm(i)}</h3><div>${String(t.who||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("")||`<p>Lag ${i+1}</p>`}</div>${S.on?`<small>${num(t.score)} poeng</small>`:""}</section>`).join("")}</div>
+<div class="row foot">${B("go:rules","Tilbake")}${B("ed",S.on?"Endre lag og poeng":"Endre lag")}${B("play",S.on?"Tilbake til brettet":"Til brettet","go")}</div>`:`<h2>Endre lagene</h2><div class="steps">
 <div class="step">Antall folk<div>${B("c-","-","",'aria-label="Færre folk"')}<b>${S.count}</b>${B("c+","+","",'aria-label="Flere folk"')}</div></div>
 <div class="step">Antall lag<div>${B("n-","-","",'aria-label="Færre lag"')}<b>${S.n}</b>${B("n+","+","",'aria-label="Flere lag"')}</div></div></div>
 <p class="note">${S.on?`Nestemann som kommer, går på lag ${S.count%S.n+1}. Trykk + på antall folk etterpå.`:"Finn navnet ditt og sett deg sammen med laget."}</p>
 <div class="teams">${T().map((t,i)=>`<div class="team"><strong>${i+1}</strong><input id="name${i}" data-i="${i}" maxlength="18" value="${esc(t.name)}" aria-label="Navn på lag ${i+1}"><input class="mem" data-w="${i}" maxlength="80" value="${esc(t.who||"")}" placeholder="Hvem er med?" aria-label="Folk på lag ${i+1}"><span>${size(i)} personer</span>${S.on?`<div class="adj">${B("p-:"+i,"-100")}<b>${num(t.score)}</b>${B("p+:"+i,"+100")}</div>`:""}</div>`).join("")}</div>
-<div class="row foot">${B("go:rules","Tilbake")}${B("play",S.on?"Tilbake til brettet":"Til brettet","go")}</div>`,
+<div class="row foot">${B("ed","Ferdig","go")}</div>`,
 board:()=>{const done=S.used.length===25;return `<div class="board">${Q.map(c=>`<div class="cat">${c[0]}</div>`).join("")}${[0,1,2,3,4].map(r=>Q.map((c,k)=>B(`q:${k}:${r}`,(r+1)*100,"",(S.used.includes(k+"-"+r)?"disabled ":"")+`aria-label="${c[0]} ${(r+1)*100}"`)).join("")).join("")}</div>
 ${bar()}<div class="row">${B("go:teams","Lag og poeng")}${H.length?B("undo","Angre"):""}<strong>${done?"Brettet er tomt!":nm(S.turn)+" velger"}</strong>${B("end",done?"Se vinneren":"Avslutt",done?"go":"")}</div>`},
 q:()=>{const[k,r]=S.cur,val=(r+1)*100,[q,a]=Q[k][1][r],p=S.pick;const ask=!S.shown&&p===null;return `<div class="center"><div><div class="val">${val}</div>${Q[k][0]}</div>${!S.shown&&!ask?`<p class="who">${nm(p)} svarer</p>`:""}<p class="q">${q}</p>${S.shown?`<p class="a">${a}</p>`:""}${S.msg?`<p role="status">${S.msg}</p>`:""}
@@ -163,7 +172,8 @@ const advance=()=>{const id=S.cur.join("-");if(!S.used.includes(id))S.used.push(
 const act=a=>{
 const[c,x,y]=a.split(":"),i=+x;
 if(c!=="reset")sure=false;
-if(c==="go")S.v=x;
+if(c==="go"){S.v=x;ed=false}
+else if(c==="ed")ed=!ed;
 else if(c==="fasit")fas=!fas;
 else if(c==="full"){const e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():e.requestFullscreen()).catch(()=>{})}
 else if(c==="sips")S.sips=!S.sips;
