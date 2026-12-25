@@ -87,41 +87,41 @@ ol.rules li::marker{color:var(--red);font-weight:700}
 {
 const Q=[
 ["Julefilmer",[
-["Hva heter gutten som blir glemt igjen i «Hjemme alene»?","Kevin"],
-["Hvem spiller den britiske statsministeren i «Love Actually»?","Hugh Grant"],
-["Hva heter jenta som drar ut for å finne stjernen i «Reisen til julestjernen»?","Sonja"],
-["Hvem er den opprinnelige norske fortellerstemmen i «Tre nøtter til Askepott»?","Knut Risan"],
-["Hva heter skyskraperen der Bruce Willis tilbringer julaften i «Die Hard»?","Nakatomi Plaza"]]],
+["Hva heter den grønne grinebiteren som prøver å stjele jula?","Grinchen"],
+["Hvilken by reiser familien til når Kevin blir glemt i den første «Hjemme alene»?","Paris"],
+["Hvem spiller Buddy i julefilmen «Elf»?","Will Ferrell"],
+["Hva heter skjelettet som vil ta over jula i «The Nightmare Before Christmas»?","Jack Skellington"],
+["Hvilken skuespiller gir stemme til både konduktøren og julenissen i den engelske «Polarekspressen»?","Tom Hanks"]]],
 ["Julesanger",[
-["Hvem synger «All I Want for Christmas Is You»?","Mariah Carey"],
-["Hvilken duo ga ut «Last Christmas» i 1984?","Wham!"],
-["Hvem skrev teksten til «Musevisa»?","Alf Prøysen"],
-["Fra hvilket land kommer «Glade jul»?","Østerrike"],
-["Hvem skrev «White Christmas», som Bing Crosby gjorde verdenskjent?","Irving Berlin"]]],
+["Hvilken farge har nesen til reinsdyret Rudolf?","Rød"],
+["Hva slags busk går vi rundt i den kjente julesangen?","Enebærbusk"],
+["Hvem synger «Driving Home for Christmas»?","Chris Rea"],
+["Hvilket band synger «Fairytale of New York» sammen med Kirsty MacColl?","The Pogues"],
+["Hvem skrev teksten til «En stjerne skinner i natt»?","Eyvind Skeie"]]],
 ["Norske tradisjoner",[
-["Hvilken dato er lille julaften?","23. desember"],
-["Hva setter man ut til fjøsnissen på julaften?","Grøt"],
-["Hva heter det når utkledde folk går fra dør til dør i romjula?","Å gå julebukk"],
-["På hvilken plass i London står juletreet som Oslo gir bort hvert år?","Trafalgar Square"],
-["Hvilken dato er tjuendedag jul, da jula tradisjonelt jages ut?","13. januar"]]],
+["Hva gjemmer man i grøten eller riskremen, så finneren får premie?","En mandel"],
+["Hvilket klokkeslett ringes jula inn på julaften?","Klokka 17"],
+["Hvilken dato er Luciadagen?","13. desember"],
+["Hva heter damen som fyller 90 år i «Grevinnen og hovmesteren»?","Miss Sophie"],
+["Hvilket år startet tradisjonen med at Oslo hvert år gir London et juletre?","1947"]]],
 ["Julemat og drikke",[
-["Hvilket dyr kommer juleribba fra?","Gris"],
-["Hvor mange kakeslag skal det tradisjonelt være til jul?","Sju"],
-["Hva slags trepinner legges tradisjonelt under pinnekjøttet?","Bjørkepinner"],
-["Hvilken norsk akevitt krysser ekvator to ganger før den tappes på flaske?","Linie"],
-["Hvilket krydder setter mest preg på norsk akevitt?","Karve"]]],
+["Hvilken dessert lages ofte av restene av risengrynsgrøten?","Riskrem"],
+["Hvilket dyr kommer pinnekjøtt fra?","Sau eller lam"],
+["Hvilken nøtt er marsipan laget av?","Mandel"],
+["Hvilket krydder gjør lussekattene gule?","Safran"],
+["Fra hvilken italiensk by kommer julekaka panettone?","Milano"]]],
 ["Jul i verden",[
-["Hvilket språk ønsker du god jul på når du sier «Feliz Navidad»?","Spansk"],
-["Hvilken hurtigmatkjede er julemiddagen for mange i Japan?","KFC"],
-["Hvilken tegnefilmfigur samler svenskene foran TV-en på julaften?","Kalle Anka (Donald Duck)"],
-["Hvilken svensk by bygger en gigantisk halmbukk som stadig blir påtent?","Gävle"],
-["Hva slags uvanlig pynt henger mange i Ukraina på juletreet fordi det skal bringe lykke?","Edderkoppnett (edderkopper godtas også)"]]]
+["Hvilket språk ønsker du god jul på når du sier «Joyeux Noël»?","Fransk"],
+["I hvilken by står det kjente juletreet ved Rockefeller Center?","New York"],
+["I hvilket land ligger Rovaniemi, som kaller seg julenissens hjemby?","Finland"],
+["Hvor mange julenisser har Island ifølge tradisjonen?","13"],
+["Hva heter det skumle vesenet med horn som skremmer slemme barn i Østerrike?","Krampus"]]]
 ];
-const TIE=["Hvilket år hadde den første filmen om «Reisen til julestjernen» premiere? Nærmest vinner.","1976"];
+const TIE=["Hvilket år hadde den første «Hjemme alene» premiere på kino? Nærmest vinner.","1990"];
 const NAMES=["Nissene","Reinsdyra","Snømennene","Englene","Pepperkakene","Stjernene","Grantrærne","Julekulene"];
-const WHO=["Frida, Sara, Helene","Sofie, Maria, Lars","Aasulv, Benjamin, Borgny","Tobias, Line, Anna","Ingrid, Kjell Arne","","",""];
+const WHO=["Ingrid, Maria, Borgny","Sofie, Kjell Arne, Helene","Aasulv, Line, Lars","Tobias, Sara, Benjamin","Frida, Anna","","",""];
 const OLD=["Ribbe","Pinnekjøtt","Lutefisk","Marsipan","Pepperkake","Riskrem","Multekrem","Krumkake"];
-const KEY="julejeopardy1",$=document.getElementById("m");
+const KEY="julejeopardy-runde2",$=document.getElementById("m");
 const fresh=()=>({v:"start",count:14,n:5,auto:false,teams:NAMES.map((x,i)=>({name:x,score:0,who:WHO[i]})),used:[],turn:0,sips:true,cur:null,shown:false,pick:null,tried:[],msg:"",tie:false,win:null,on:false});
 let S=fresh(),H=[],sure=false,fas=false,ed=false;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -138,7 +138,7 @@ const glass=`<svg viewBox="0 0 160 200" fill="none" stroke="#8d0f1b" stroke-widt
 const gift=`<svg viewBox="0 0 160 200" fill="none" stroke="#8d0f1b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M26 98h108v82H26Z" fill="#fbe6e4"/><path d="M18 74h124v26H18Z" fill="#fff"/><path d="M70 74h20v106H70Z" fill="#d3121f" stroke="none"/><path d="M80 72C62 34 28 36 32 56s30 18 48 16c18 2 44 4 48-16S98 34 80 72Z" stroke="#d3121f"/></svg>`;
 const bar=()=>`<div class="scores">${T().map((t,i)=>`<div class="sc ${i===S.turn?"on":""}">${nm(i)}<b>${num(t.score)}</b></div>`).join("")}</div>`;
 const V={
-start:()=>`<div class="center"><div class="hero">${glass}<div>${bow}<h1><i>Jule</i>jeopardy</h1></div>${gift}</div>
+start:()=>`<div class="center"><div class="hero">${glass}<div>${bow}<h1><i>Jule</i>jeopardy</h1><h2>Runde 2</h2></div>${gift}</div>
 <div class="row">${B("go:rules",S.on?"Fortsett spillet":"Start spillet","go")}${S.on?B("reset",sure?"Trykk igjen for å slette alt":"Nytt spill"):""}${document.fullscreenEnabled?B("full","Fullskjerm"):""}${B("fasit","Fasit (ikke på TV-en)")}</div></div>`,
 rules:()=>`<h2>Slik spiller vi</h2><div class="center"><ol class="rules">
 <li>Lagene bytter på å velge kategori og poeng. Laget som velger, svarer først.</li>
@@ -166,7 +166,7 @@ if(top.length>1&&S.win===null)return `<h2>Uavgjort!</h2><div class="center"><p>$
 const w=S.win===null?o[0].i:S.win;o.sort((a,b)=>b.s-a.s||(b.i===w)-(a.i===w));
 return `<div class="center">${bow}<div>Vinneren er</div><h1>${nm(w)}</h1><div class="rank">${o.map((x,j)=>`<div><span>${j+1}. ${nm(x.i)}</span><b>${num(x.s)}</b></div>`).join("")}</div></div><div class="row foot">${B("go:board","Tilbake til brettet")}${B("reset",sure?"Trykk igjen for å slette alt":"Nytt spill")}</div>`}
 };
-const key=()=>`<h2>Fasit til quizmaster</h2><p class="note">Åpne denne på mobilen mens spillet går på TV-en.</p><div class="key">${Q.map(c=>`<section><h3>${c[0]}</h3>${c[1].map((x,r)=>`<p>${(r+1)*100}. ${x[0]}<b>${x[1]}</b></p>`).join("")}</section>`).join("")}<section><h3>Ved uavgjort</h3><p>${TIE[0]}<b>${TIE[1]}</b></p></section></div><div class="row foot">${B("fasit","Lukk fasit","go")}</div>`;
+const key=()=>`<h2>Fasit, runde 2</h2><p class="note">Åpne denne på mobilen mens spillet går på TV-en.</p><div class="key">${Q.map(c=>`<section><h3>${c[0]}</h3>${c[1].map((x,r)=>`<p>${(r+1)*100}. ${x[0]}<b>${x[1]}</b></p>`).join("")}</section>`).join("")}<section><h3>Ved uavgjort</h3><p>${TIE[0]}<b>${TIE[1]}</b></p></section></div><div class="row foot">${B("fasit","Lukk fasit","go")}</div>`;
 const draw=()=>{$.innerHTML=fas?key():V[S.v]();save()};
 const advance=()=>{const id=S.cur.join("-");if(!S.used.includes(id))S.used.push(id);S.turn=(S.turn+1)%S.n;S.v="board";S.cur=null;S.msg="";S.shown=false;S.tried=[];S.pick=null;S.win=null;S.tie=false};
 const act=a=>{
