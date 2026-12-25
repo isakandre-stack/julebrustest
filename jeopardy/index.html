@@ -111,7 +111,7 @@ const Q=[
 ];
 const TIE=["Hvilket år hadde den første filmen om «Reisen til julestjernen» premiere? Nærmest vinner.","1976"];
 const NAMES=["Nissene","Reinsdyra","Snømennene","Englene","Pepperkakene","Stjernene","Grantrærne","Julekulene"];
-const WHO=["Frida, Sara, Helene","Sofie, Maria, Lars","Aasulv, Kjell Arne, Borgny","Tobias, Line, Anna","Ingrid, Benjamin","","",""];
+const WHO=["Frida, Sara, Helene","Sofie, Maria, Lars","Aasulv, Benjamin, Borgny","Tobias, Line, Anna","Ingrid, Kjell Arne","","",""];
 const OLD=["Ribbe","Pinnekjøtt","Lutefisk","Marsipan","Pepperkake","Riskrem","Multekrem","Krumkake"];
 const KEY="julejeopardy1",$=document.getElementById("m");
 const fresh=()=>({v:"start",count:14,n:5,auto:false,teams:NAMES.map((x,i)=>({name:x,score:0,who:WHO[i]})),used:[],turn:0,sips:true,cur:null,shown:false,pick:null,tried:[],msg:"",tie:false,win:null,on:false});
@@ -188,7 +188,7 @@ draw();$.scrollTop=0};
 $.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)act(b.dataset.a)});
 $.addEventListener("input",e=>{if(e.target.dataset.i){S.teams[+e.target.dataset.i].name=e.target.value;save()}else if(e.target.dataset.w){S.teams[+e.target.dataset.w].who=e.target.value;save()}});
 const start=d=>{let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(o&&V[o.v]&&Array.isArray(o.teams)){S=Object.assign(fresh(),o);S.teams.forEach((t,i)=>{if(t.name===OLD[i])t.name=NAMES[i]});if(S.teams.every(t=>t.who===undefined)){S.teams.forEach((t,i)=>{t.who=WHO[i]});S.count=14;S.n=5;S.auto=false;S.turn%=5}}if(d&&d.H)H=d.H;draw()};
+if(o&&V[o.v]&&Array.isArray(o.teams)){S=Object.assign(fresh(),o);S.teams.forEach((t,i)=>{if(t.name===OLD[i])t.name=NAMES[i]});if(S.teams.every(t=>t.who===undefined)){S.teams.forEach((t,i)=>{t.who=WHO[i]});S.count=14;S.n=5;S.auto=false;S.turn%=5}S.teams.forEach(t=>{if(t.who==="Aasulv, Kjell Arne, Borgny")t.who=WHO[2];if(t.who==="Ingrid, Benjamin")t.who=WHO[4]})}if(d&&d.H)H=d.H;draw()};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S,H}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
