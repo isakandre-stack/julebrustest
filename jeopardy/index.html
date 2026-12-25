@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Julejeopardy</title>
+<meta name="claude:search" content="Et norsk jeopardyspill til jul for store grupper, laget for TV. Quizmasteren teller opp folk, får forslag til lag, og styrer et brett med 25 spørsmål i fem kategorier, med poeng, slurker, angreknapp, fasit og vinnerside. Røde og hvite striper med sløyfe. Også kalt julequiz eller Christmas jeopardy.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#d3121f;--deep:#8d0f1b;--ink:#4d0a12;--paper:#fffdfb;--blush:#fbe6e4;--u:min(1vw,1.78vh)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:500 clamp(16px,calc(var(--u)*1.9),40px)/1.35 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;background:repeating-linear-gradient(90deg,var(--red) 0 10px,#fff 10px 20px)}
+#app{height:100%;padding:clamp(12px,calc(var(--u)*2.6),56px) clamp(8px,calc(var(--u)*1.6),36px)}
+main{position:relative;height:100%;background:var(--paper);outline:3px solid var(--red);overflow:auto;padding:clamp(10px,calc(var(--u)*1.6),36px) clamp(10px,calc(var(--u)*2.2),48px);display:flex;flex-direction:column;gap:clamp(8px,calc(var(--u)*1.3),28px)}
+h1,h2,p,ol{margin:0}
+h2{font-size:clamp(26px,calc(var(--u)*4),84px);line-height:1.05;color:var(--deep);font-weight:700;text-align:center}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:.35em 1em;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer;border-radius:0}
+@media(hover:hover){button:hover{background:var(--blush)}button.go:hover{background:var(--deep)}}
+button:focus-visible,input:focus-visible{outline:4px solid #1c6b4a;outline-offset:2px}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:.6em;align-items:center;justify-content:center}
+.foot{margin-top:auto}
+.center{margin-block:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,calc(var(--u)*1.8),36px)}
+/* start */
+.hero{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(var(--u)*3);width:100%}
+.hero>svg{width:min(100%,calc(var(--u)*17));justify-self:center}
+.bow{display:block;width:calc(var(--u)*17);min-width:110px;margin:0 auto}
+h1{line-height:.95;color:var(--red);font-weight:500;font-size:clamp(40px,calc(var(--u)*9),190px);text-transform:uppercase;letter-spacing:.03em}
+h1 i{display:block;font:400 1.35em/.8 "Great Vibes",cursive;text-transform:none;letter-spacing:0;margin-bottom:.02em}
+/* rules */
+ol.rules{padding-left:1.4em;max-width:36em;font-size:1.15em;text-align:left;display:grid;gap:.45em}
+ol.rules li::marker{color:var(--red);font-weight:700}
+/* teams */
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.step{background:var(--blush);padding:.5em 1em;display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+.step div{display:flex;align-items:center;gap:.5em}
+.step b{font-size:2.2em;line-height:1;min-width:1.6em;text-align:center;color:var(--red)}
+.step button{font-size:1.4em;font-weight:700;padding:0;width:1.9em;height:1.9em}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:.7em}
+.team{border:2px solid var(--red);padding:.4em .7em;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.7em;align-items:center}
+.team>strong{font-size:2.4em;line-height:1;color:var(--red);grid-row:span 2}
+.team input{width:100%;min-height:44px;border:0;border-bottom:1px dashed var(--deep);background:none;font-weight:700;font-size:1.05em}
+.adj{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin-top:.4em}
+.adj button{padding:0 .6em}
+.note{text-align:center}
+/* board */
+.board{flex:1 0 auto;min-height:min(62%,420px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1.15fr repeat(5,1fr);gap:clamp(4px,calc(var(--u)*.7),16px)}
+.cat{background:var(--red);color:#fff;display:grid;place-items:center;text-align:center;font-weight:700;font-size:clamp(11px,calc(var(--u)*2),44px);line-height:1.1;padding:.2em;hyphens:auto}
+.board button{font-size:clamp(18px,calc(var(--u)*3.3),74px);line-height:1;padding:0;min-height:36px;font-weight:700}
+.board button:disabled{opacity:1;background:var(--blush);border-color:var(--blush);color:transparent}
+.scores{display:flex;gap:clamp(4px,calc(var(--u)*.7),16px);flex-wrap:wrap}
+.sc{flex:1 1 6em;border:2px solid transparent;border-bottom-color:var(--red);text-align:center;padding:.15em .3em;line-height:1.15;overflow-wrap:anywhere}
+.sc b{display:block;font-size:1.5em}
+.sc.on{background:var(--deep);color:#fff}
+/* question */
+.val{font-size:clamp(30px,calc(var(--u)*5.4),110px);line-height:1;color:var(--red);font-weight:700}
+.q{font-size:clamp(24px,calc(var(--u)*4.4),94px);line-height:1.18;max-width:21em;text-wrap:balance}
+.a{font-size:clamp(28px,calc(var(--u)*5),104px);line-height:1.1;color:var(--red);font-weight:700;text-wrap:balance}
+.who{background:var(--deep);color:#fff;font-weight:700;font-size:1.25em;padding:.15em .8em}
+/* winner, answers */
+.rank{width:min(100%,24em);display:grid;gap:.3em}
+.rank div{display:flex;justify-content:space-between;border-bottom:2px solid var(--blush);padding:.15em .3em;font-size:1.2em}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1.4em;font-size:17px}
+.key h3{margin:0 0 .3em;color:var(--red);font-size:1.4em}.key p{margin:0 0 .7em}.key b{display:block}
+@media(max-width:600px) and (orientation:portrait){.hero{grid-template-columns:1fr}.hero>svg{display:none}.steps{grid-template-columns:1fr}h1{font-size:13vw}.bow{width:44vw}}
+@media(max-height:720px){.center>.bow{display:none}}
+@media(max-height:480px){.board{min-height:0}.board button{min-height:26px}#app{padding-block:8px}main{gap:6px;padding-block:6px}}
+@media(prefers-reduced-motion:no-preference){.a{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.8);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app"><main id="m"><div class="center"><h1><i>Jule</i>jeopardy</h1></div></main></div>
+<script>
+{
+const Q=[
+["Julefilmer",[
+["Hva heter gutten som blir glemt igjen i «Hjemme alene»?","Kevin"],
+["Hvem spiller den britiske statsministeren i «Love Actually»?","Hugh Grant"],
+["Hva heter jenta som drar ut for å finne stjernen i «Reisen til julestjernen»?","Sonja"],
+["Hvem er den opprinnelige norske fortellerstemmen i «Tre nøtter til Askepott»?","Knut Risan"],
+["Hva heter skyskraperen der Bruce Willis tilbringer julaften i «Die Hard»?","Nakatomi Plaza"]]],
+["Julesanger",[
+["Hvem synger «All I Want for Christmas Is You»?","Mariah Carey"],
+["Hvilken duo ga ut «Last Christmas» i 1984?","Wham!"],
+["Hvem skrev teksten til «Musevisa»?","Alf Prøysen"],
+["Fra hvilket land kommer «Glade jul»?","Østerrike"],
+["Hvem skrev «White Christmas», som Bing Crosby gjorde verdenskjent?","Irving Berlin"]]],
+["Norske tradisjoner",[
+["Hvilken dato er lille julaften?","23. desember"],
+["Hva setter man ut til fjøsnissen på julaften?","Grøt"],
+["Hva heter det når utkledde folk går fra dør til dør i romjula?","Å gå julebukk"],
+["På hvilken plass i London står juletreet som Oslo gir bort hvert år?","Trafalgar Square"],
+["Hvilken dato er tjuendedag jul, da jula tradisjonelt jages ut?","13. januar"]]],
+["Julemat og drikke",[
+["Hvilket dyr kommer juleribba fra?","Gris"],
+["Hvor mange kakeslag skal det tradisjonelt være til jul?","Sju"],
+["Hva slags trepinner legges tradisjonelt under pinnekjøttet?","Bjørkepinner"],
+["Hvilken norsk akevitt krysser ekvator to ganger før den tappes på flaske?","Linie"],
+["Hvilket krydder setter mest preg på norsk akevitt?","Karve"]]],
+["Jul i verden",[
+["Hvilket språk ønsker du god jul på når du sier «Feliz Navidad»?","Spansk"],
+["Hvilken hurtigmatkjede er julemiddagen for mange i Japan?","KFC"],
+["Hvilken tegnefilmfigur samler svenskene foran TV-en på julaften?","Kalle Anka (Donald Duck)"],
+["Hvilken svensk by bygger en gigantisk halmbukk som stadig blir påtent?","Gävle"],
+["I Catalonia slår barna på en tømmerstokk til den gir fra seg gaver. Hvordan kommer gavene ut?","Stokken bæsjer dem ut"]]]
+];
+const TIE=["Hvilket år hadde den første filmen om «Reisen til julestjernen» premiere? Nærmest vinner.","1976"];
+const NAMES=["Nissene","Reinsdyra","Snømennene","Englene","Pepperkakene","Stjernene","Grantrærne","Julekulene"];
+const OLD=["Ribbe","Pinnekjøtt","Lutefisk","Marsipan","Pepperkake","Riskrem","Multekrem","Krumkake"];
+const KEY="julejeopardy1",$=document.getElementById("m");
+const fresh=()=>({v:"start",count:25,n:5,auto:true,teams:NAMES.map(x=>({name:x,score:0})),used:[],turn:0,sips:true,cur:null,shown:false,pick:null,tried:[],msg:"",tie:false,win:null,on:false});
+let S=fresh(),H=[],sure=false,fas=false;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const T=()=>S.teams.slice(0,S.n),nm=i=>esc(S.teams[i].name||"Lag "+(i+1));
+const num=x=>x<0?"minus "+-x:x;
+const sl=n=>n+(n===1?" slurk":" slurker");
+const suggest=c=>c<8?2:c<14?3:c<20?4:c<=32?5:6;
+const size=i=>i<S.count?Math.floor((S.count-1-i)/S.n)+1:0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mark=()=>{H.push(JSON.stringify(S));if(H.length>60)H.shift()};
+const B=(a,t,c="",x="")=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const bow=`<svg class="bow" viewBox="0 0 200 120" fill="none" stroke="#d3121f" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M96 46C70 4 22 2 20 32s46 34 76 14ZM104 46c26-42 74-44 76-14s-46 34-76 14Z" fill="#fbe6e4"/><path d="M92 54C76 74 72 92 54 112M108 54c16 20 20 38 38 58M94 44C76 28 56 22 42 28M106 44c18-16 38-22 52-16"/><circle cx="100" cy="47" r="11" fill="#d3121f"/></svg>`;
+const glass=`<svg viewBox="0 0 160 200" fill="none" stroke="#8d0f1b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(12 50 110)"><path d="M32 74h36l-3 40c-1 14-29 14-30 0Z" fill="#fbe6e4" stroke="none"/><path d="M30 48h40l-5 66c-1 14-29 14-30 0ZM50 125v45M32 172h36"/><path d="M44 96v.1M55 84v.1M50 108v.1" stroke-width="6"/></g><g transform="rotate(-12 112 110)"><path d="M94 74h36l-3 40c-1 14-29 14-30 0Z" fill="#fbe6e4" stroke="none"/><path d="M92 48h40l-5 66c-1 14-29 14-30 0ZM112 125v45M94 172h36"/><path d="M106 98v.1M117 86v.1" stroke-width="6"/></g><path d="M82 34V14M66 36 56 20M98 36l10-16" stroke="#d3121f"/></svg>`;
+const gift=`<svg viewBox="0 0 160 200" fill="none" stroke="#8d0f1b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M26 98h108v82H26Z" fill="#fbe6e4"/><path d="M18 74h124v26H18Z" fill="#fff"/><path d="M70 74h20v106H70Z" fill="#d3121f" stroke="none"/><path d="M80 72C62 34 28 36 32 56s30 18 48 16c18 2 44 4 48-16S98 34 80 72Z" stroke="#d3121f"/></svg>`;
+const bar=()=>`<div class="scores">${T().map((t,i)=>`<div class="sc ${i===S.turn?"on":""}">${nm(i)}<b>${num(t.score)}</b></div>`).join("")}</div>`;
+const V={
+start:()=>`<div class="center"><div class="hero">${glass}<div>${bow}<h1><i>Jule</i>jeopardy</h1></div>${gift}</div>
+<div class="row">${B("go:rules",S.on?"Fortsett spillet":"Start spillet","go")}${S.on?B("reset",sure?"Trykk igjen for å slette alt":"Nytt spill"):""}${document.fullscreenEnabled?B("full","Fullskjerm"):""}${B("fasit","Fasit (ikke på TV-en)")}</div></div>`,
+rules:()=>`<h2>Slik spiller vi</h2><div class="center"><ol class="rules">
+<li>Lagene bytter på å velge kategori og poeng. Laget som velger, svarer først.</li>
+<li>Riktig svar gir poengene${S.sips?", og laget deler ut 1 til 5 slurker (100 = 1, 500 = 5)":""}.</li>
+<li>Feil svar gir minuspoeng${S.sips?", og laget tar slurkene selv":""}.</li>
+<li>Svarer laget feil, er det førstemann til mølla: Første hånd i været får svare for laget sitt. Quizmasteren avgjør hvem som var først.</li>
+<li>Hvert lag får ett forsøk per spørsmål. Etterpå velger neste lag i rekka, uansett hvem som tok poengene.</li>
+<li>Laget med flest poeng når brettet er tomt, vinner!</li></ol>
+${B("sips",S.sips?"Slurker: på":"Slurker: av","",`aria-pressed="${S.sips}"`)}</div>
+<div class="row foot">${B("go:start","Tilbake")}${B("go:teams","Del inn lag","go")}</div>`,
+teams:()=>`<h2>Hvor mange er vi?</h2><div class="steps">
+<div class="step">Antall folk<div>${B("c-","-","",'aria-label="Færre folk"')}<b>${S.count}</b>${B("c+","+","",'aria-label="Flere folk"')}</div></div>
+<div class="step">Antall lag<div>${B("n-","-","",'aria-label="Færre lag"')}<b>${S.n}</b>${B("n+","+","",'aria-label="Flere lag"')}</div></div></div>
+<p class="note">${S.on?`Nestemann som kommer, går på lag ${S.count%S.n+1}. Trykk + på antall folk etterpå.`:`Tell 1 til ${S.n} rundt i rommet. Tallet ditt er laget ditt.`}</p>
+<div class="teams">${T().map((t,i)=>`<div class="team"><strong>${i+1}</strong><input id="name${i}" data-i="${i}" maxlength="18" value="${esc(t.name)}" aria-label="Navn på lag ${i+1}"><span>${size(i)} personer</span>${S.on?`<div class="adj">${B("p-:"+i,"-100")}<b>${num(t.score)}</b>${B("p+:"+i,"+100")}</div>`:""}</div>`).join("")}</div>
+<div class="row foot">${B("go:rules","Tilbake")}${B("play",S.on?"Tilbake til brettet":"Til brettet","go")}</div>`,
+board:()=>{const done=S.used.length===25;return `<div class="board">${Q.map(c=>`<div class="cat">${c[0]}</div>`).join("")}${[0,1,2,3,4].map(r=>Q.map((c,k)=>B(`q:${k}:${r}`,(r+1)*100,"",(S.used.includes(k+"-"+r)?"disabled ":"")+`aria-label="${c[0]} ${(r+1)*100}"`)).join("")).join("")}</div>
+${bar()}<div class="row">${B("go:teams","Lag og poeng")}${H.length?B("undo","Angre"):""}<strong>${done?"Brettet er tomt!":nm(S.turn)+" velger"}</strong>${B("end",done?"Se vinneren":"Avslutt",done?"go":"")}</div>`},
+q:()=>{const[k,r]=S.cur,val=(r+1)*100,[q,a]=Q[k][1][r],p=S.pick;const ask=!S.shown&&p===null;return `<div class="center"><div><div class="val">${val}</div>${Q[k][0]}</div>${!S.shown&&!ask?`<p class="who">${nm(p)} svarer</p>`:""}<p class="q">${q}</p>${S.shown?`<p class="a">${a}</p>`:""}${S.msg?`<p role="status">${S.msg}</p>`:""}
+${ask?`<p class="who">Hvem vil prøve?</p><div class="row">${T().map((t,i)=>S.tried.includes(i)?"":B("t:"+i,nm(i))).join("")}</div>`:""}</div>
+<div class="row foot">${S.shown?B("undo","Angre")+B("back","Til brettet","go"):ask?B("undo","Angre")+B("show","Ingen, vis svar"):B("ok","Riktig","go")+B("no","Feil")+B("show","Vis svar")+(S.tried.length?B("undo","Angre"):B("cancel","Tilbake"))}</div>`},
+end:()=>{const o=T().map((t,i)=>({i,s:t.score})).sort((a,b)=>b.s-a.s),top=o.filter(x=>x.s===o[0].s);
+if(top.length>1&&S.win===null)return `<h2>Uavgjort!</h2><div class="center"><p>${top.map(x=>nm(x.i)).join(" og ")} har ${num(o[0].s)} poeng hver</p><p class="q">${TIE[0]}</p>${S.tie?`<p class="a">${TIE[1]}</p><p>Hvem var nærmest?</p><div class="row">${top.map(x=>B("w:"+x.i,nm(x.i),"go")).join("")}</div>`:B("tie","Vis svar","go")}</div><div class="row foot">${B("go:board","Tilbake til brettet")}</div>`;
+const w=S.win===null?o[0].i:S.win;o.sort((a,b)=>b.s-a.s||(b.i===w)-(a.i===w));
+return `<div class="center">${bow}<div>Vinneren er</div><h1>${nm(w)}</h1><div class="rank">${o.map((x,j)=>`<div><span>${j+1}. ${nm(x.i)}</span><b>${num(x.s)}</b></div>`).join("")}</div></div><div class="row foot">${B("go:board","Tilbake til brettet")}${B("reset",sure?"Trykk igjen for å slette alt":"Nytt spill")}</div>`}
+};
+const key=()=>`<h2>Fasit til quizmaster</h2><p class="note">Åpne denne på mobilen mens spillet går på TV-en.</p><div class="key">${Q.map(c=>`<section><h3>${c[0]}</h3>${c[1].map((x,r)=>`<p>${(r+1)*100}. ${x[0]}<b>${x[1]}</b></p>`).join("")}</section>`).join("")}<section><h3>Ved uavgjort</h3><p>${TIE[0]}<b>${TIE[1]}</b></p></section></div><div class="row foot">${B("fasit","Lukk fasit","go")}</div>`;
+const draw=()=>{$.innerHTML=fas?key():V[S.v]();save()};
+const advance=()=>{const id=S.cur.join("-");if(!S.used.includes(id))S.used.push(id);S.turn=(S.turn+1)%S.n;S.v="board";S.cur=null;S.msg="";S.shown=false;S.tried=[];S.pick=null;S.win=null;S.tie=false};
+const act=a=>{
+const[c,x,y]=a.split(":"),i=+x;
+if(c!=="reset")sure=false;
+if(c==="go")S.v=x;
+else if(c==="fasit")fas=!fas;
+else if(c==="full"){const e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():e.requestFullscreen()).catch(()=>{})}
+else if(c==="sips")S.sips=!S.sips;
+else if(c==="reset"){if(!sure)sure=true;else{const n=S.teams.map(t=>({name:t.name,score:0})),o=S;S=Object.assign(fresh(),{teams:n,count:o.count,n:o.n,auto:o.auto,sips:o.sips});H=[];sure=false}}
+else if(c==="c+"||c==="c-"){S.count=Math.min(99,Math.max(2,S.count+(c==="c+"?1:-1)));if(S.auto&&!S.on)S.n=suggest(S.count)}
+else if(c==="n+"||c==="n-"){S.n=Math.min(8,Math.max(2,S.n+(c==="n+"?1:-1)));S.auto=false;S.turn%=S.n;S.win=null}
+else if(c==="p+"||c==="p-"){mark();S.teams[i].score+=c==="p+"?100:-100;S.win=null}
+else if(c==="play"){S.on=true;S.v="board"}
+else if(c==="q"){S.cur=[i,+y];S.v="q";S.pick=S.turn;S.tried=[];S.shown=false;S.msg=""}
+else if(c==="t"){mark();S.pick=i;S.msg=""}
+else if(c==="ok"||c==="no"){mark();const r=S.cur[1]+1,p=S.pick,g=c==="ok";S.teams[p].score+=(g?1:-1)*r*100;
+if(g){S.shown=true;S.msg=nm(p)+" får "+r*100+" poeng"+(S.sips?" og deler ut "+sl(r):"")+"!"}
+else{S.tried.push(p);S.pick=null;S.msg=nm(p)+" mister "+r*100+" poeng"+(S.sips?" og tar "+sl(r):"")+".";if(S.tried.length>=S.n)S.shown=true;}}
+else if(c==="show"){mark();S.shown=true}
+else if(c==="cancel"){S.v="board";S.cur=null}
+else if(c==="back"){mark();advance()}
+else if(c==="undo"){if(H.length)S=JSON.parse(H.pop())}
+else if(c==="end")S.v="end";
+else if(c==="tie")S.tie=true;
+else if(c==="w")S.win=i;
+draw();$.scrollTop=0};
+$.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)act(b.dataset.a)});
+$.addEventListener("input",e=>{if(e.target.dataset.i){S.teams[+e.target.dataset.i].name=e.target.value;save()}});
+const start=d=>{let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(o&&V[o.v]&&Array.isArray(o.teams)){S=Object.assign(fresh(),o);S.teams.forEach((t,i)=>{if(t.name===OLD[i])t.name=NAMES[i]})}if(d&&d.H)H=d.H;draw()};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,H}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
